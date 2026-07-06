@@ -9,12 +9,10 @@ export default function LeftWallScene() {
   return (
     <div className="room-view">
       <div className="room-view__surface side-wall-surface side-wall-surface--left">
-        <h2 className="side-wall-surface__heading">Reading Corner</h2>
         {hotspots.left.map((h) => (
           <Hotspot key={h.id} {...h} onOpenActivity={openActivity} />
         ))}
       </div>
-      <span className="room-view__title">Left wall</span>
     </div>
   );
 }

@@ -24,6 +24,7 @@ export const hotspots = {
       id: "front-clock",
       x: 14,
       y: 20,
+      size: 64,
       label: "Wind the clock",
       type: "clock",
       activity: {

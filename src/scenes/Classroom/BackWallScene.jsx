@@ -9,12 +9,10 @@ export default function BackWallScene() {
   return (
     <div className="room-view">
       <div className="room-view__surface side-wall-surface side-wall-surface--back">
-        <h2 className="side-wall-surface__heading">Rules &amp; Word Wall</h2>
         {hotspots.back.map((h) => (
           <Hotspot key={h.id} {...h} onOpenActivity={openActivity} />
         ))}
       </div>
-      <span className="room-view__title">Back wall</span>
     </div>
   );
 }
