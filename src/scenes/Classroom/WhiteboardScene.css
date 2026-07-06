@@ -1,0 +1,85 @@
+.whiteboard-surface {
+  background: var(--color-whiteboard);
+  background-image: linear-gradient(
+      var(--color-whiteboard-edge) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, var(--color-whiteboard-edge) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
+}
+
+.whiteboard-surface__tray {
+  position: absolute;
+  bottom: 0;
+  left: 8%;
+  right: 8%;
+  height: 14px;
+  background: var(--color-wood-light);
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+}
+
+.whiteboard-surface__writing {
+  position: absolute;
+  top: 12%;
+  left: 8%;
+  right: 8%;
+  max-width: 560px;
+  color: var(--color-marker-black);
+  transform: rotate(-0.6deg);
+}
+
+.whiteboard-surface__date {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-marker-blue-dark);
+  margin: 0 0 var(--space-2);
+}
+
+.whiteboard-surface__title {
+  font-size: var(--fs-2xl);
+  color: var(--color-marker-black);
+}
+
+.whiteboard-surface__agenda {
+  margin: var(--space-3) 0 0;
+  padding-left: 1.1em;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  color: var(--color-marker-blue-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.whiteboard-surface__agenda li {
+  line-height: 1.15;
+}
+
+.whiteboard-surface__agenda li:nth-child(2n) {
+  color: var(--color-marker-green);
+}
+
+.whiteboard-surface__signoff {
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  color: var(--color-marker-red);
+}
+
+@media (max-width: 520px) {
+  .whiteboard-surface__writing {
+    top: 8%;
+  }
+
+  .whiteboard-surface__title {
+    font-size: var(--fs-xl);
+  }
+
+  .whiteboard-surface__agenda {
+    font-size: var(--fs-md);
+  }
+}

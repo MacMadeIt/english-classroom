@@ -1,0 +1,69 @@
+/* ============================================
+   DESIGN TOKENS — English Classroom
+   Chalkboard + wood-trim classroom identity
+   ============================================ */
+:root {
+  /* Color */
+  --color-chalkboard: #23392e;
+  --color-chalkboard-dark: #182922;
+  --color-wood: #7a4b27;
+  --color-wood-light: #a9713f;
+  --color-wood-dark: #5c3a1e;
+  --color-chalk: #f4f1e4;
+  --color-paper: #fffdf7;
+  --color-paper-shadow: #e7e1cf;
+  --color-marker-yellow: #f2b705;
+  --color-marker-blue: #3a7ca5;
+  --color-marker-blue-dark: #2c5f80;
+  --color-marker-red: #d64550;
+  --color-marker-green: #3f8f5f;
+  --color-marker-black: #2b2b2b;
+  --color-whiteboard: #fbfbf8;
+  --color-whiteboard-edge: #e4e1d3;
+  --color-desk: #b98756;
+  --color-desk-dark: #8f6339;
+  --color-ink: #1c1b17;
+  --color-ink-soft: #4a473d;
+
+  /* Type */
+  --font-display: "Caveat", cursive;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --fs-xs: clamp(0.7rem, 0.65rem + 0.2vw, 0.78rem);
+  --fs-sm: clamp(0.85rem, 0.8rem + 0.25vw, 0.95rem);
+  --fs-md: clamp(1rem, 0.95rem + 0.3vw, 1.1rem);
+  --fs-lg: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  --fs-xl: clamp(1.9rem, 1.5rem + 1.8vw, 2.8rem);
+  --fs-2xl: clamp(2.6rem, 2rem + 2.8vw, 4rem);
+
+  /* Spacing (mobile-first scale) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.85rem;
+  --space-4: 1.25rem;
+  --space-5: 2rem;
+  --space-6: 3.25rem;
+
+  /* Layout */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --frame-width: clamp(14px, 3vw, 34px);
+  --max-content-width: 1180px;
+
+  /* Motion */
+  --ease-scene: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-scene: 480ms;
+  --dur-fast: 160ms;
+
+  /* Touch targets */
+  --tap-min: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-scene: 0ms;
+    --dur-fast: 0ms;
+  }
+}

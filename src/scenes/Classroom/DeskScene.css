@@ -1,0 +1,44 @@
+.desk-surface {
+  background: var(--color-desk);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.05) 0px,
+    rgba(0, 0, 0, 0.05) 2px,
+    transparent 2px,
+    transparent 60px
+  );
+}
+
+.desk-surface__heading {
+  position: absolute;
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-chalk);
+  font-size: var(--fs-xl);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.desk-surface__notebook {
+  position: absolute;
+  top: 30%;
+  left: 24%;
+  width: 30%;
+  aspect-ratio: 3 / 4;
+  max-width: 220px;
+  background: var(--color-paper);
+  border-radius: 6px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  transform: rotate(-4deg);
+}
+
+.desk-surface__notebook::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  width: 3px;
+  background: var(--color-marker-red);
+  opacity: 0.5;
+}

@@ -1,0 +1,66 @@
+.clock-hotspot-wrap {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.clock-hotspot {
+  background: none;
+  border: none;
+  padding: 4px;
+  border-radius: 50%;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+  transition: opacity 0.4s ease;
+}
+
+.clock-hotspot:hover {
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.35));
+}
+
+.clock-hotspot__hand {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.clock-hotspot--winding .clock-hotspot__hand--minute {
+  animation: clock-spin-fast 700ms cubic-bezier(0.55, 0, 0.85, 0.4);
+}
+
+.clock-hotspot--winding .clock-hotspot__hand--hour {
+  animation: clock-spin-fast 700ms cubic-bezier(0.55, 0, 0.85, 0.4);
+  animation-iteration-count: 1;
+}
+
+.clock-hotspot--flying {
+  animation: clock-fly-off 650ms ease-in forwards;
+  pointer-events: none;
+}
+
+.clock-hotspot--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes clock-spin-fast {
+  to {
+    transform: rotate(1080deg);
+  }
+}
+
+@keyframes clock-fly-off {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(180px, -220px) rotate(480deg) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-hotspot--winding .clock-hotspot__hand--minute,
+  .clock-hotspot--winding .clock-hotspot__hand--hour,
+  .clock-hotspot--flying {
+    animation: none;
+  }
+}

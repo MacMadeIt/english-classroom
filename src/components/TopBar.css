@@ -1,0 +1,47 @@
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-3);
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 41, 34, 0.9),
+    rgba(24, 41, 34, 0)
+  );
+  z-index: 20;
+  color: var(--color-chalk);
+}
+
+.top-bar__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.top-bar__badge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  background: var(--color-marker-red);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.top-bar__settings {
+  display: grid;
+  place-items: center;
+  color: var(--color-chalk);
+  text-decoration: none;
+  border-radius: 999px;
+  background: rgba(244, 241, 228, 0.12);
+}
+
+.top-bar__settings:hover {
+  background: rgba(244, 241, 228, 0.22);
+}

@@ -1,0 +1,87 @@
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: none;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-chalk);
+}
+
+.hotspot__ring {
+  width: 46px;
+  height: 46px;
+  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+  border: 3px dashed rgba(244, 241, 228, 0.75);
+  display: grid;
+  place-items: center;
+  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.hotspot__icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+/* Light variant: used on bright backgrounds (e.g. the whiteboard) where
+   the default light-colored dashed ring wouldn't show up. */
+.hotspot--on-light .hotspot__ring {
+  border-color: rgba(43, 43, 43, 0.35);
+}
+
+.hotspot--on-light:hover .hotspot__ring,
+.hotspot--on-light:focus-visible .hotspot__ring {
+  border-color: var(--color-marker-blue);
+}
+
+.hotspot--on-light .hotspot__label {
+  background: rgba(43, 43, 43, 0.85);
+}
+
+.hotspot:hover .hotspot__ring,
+.hotspot:focus-visible .hotspot__ring {
+  border-color: var(--color-marker-yellow);
+  box-shadow: 0 0 0 6px rgba(242, 183, 5, 0.15);
+  transform: scale(1.08);
+}
+
+.hotspot__label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  background: rgba(24, 41, 34, 0.85);
+  padding: 2px 8px;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
+  white-space: nowrap;
+}
+
+.hotspot:hover .hotspot__label,
+.hotspot:focus-visible .hotspot__label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hotspot--burst .hotspot__ring {
+  animation: chalk-burst 480ms ease-out;
+}
+
+@keyframes chalk-burst {
+  0% {
+    box-shadow: 0 0 0 0 rgba(242, 183, 5, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(242, 183, 5, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot--burst .hotspot__ring {
+    animation: none;
+  }
+}

@@ -1,0 +1,126 @@
+.classroom-shell {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-chalkboard-dark);
+}
+
+.classroom-scene {
+  position: absolute;
+  inset: 0;
+  animation-duration: var(--dur-scene);
+  animation-timing-function: var(--ease-scene);
+  animation-fill-mode: both;
+  touch-action: none;
+}
+
+.classroom-scene--enter-from-right {
+  animation-name: slide-in-from-right;
+}
+
+.classroom-scene--enter-from-left {
+  animation-name: slide-in-from-left;
+}
+
+.classroom-scene--enter-from-down {
+  animation-name: slide-in-from-bottom;
+}
+
+.classroom-scene--enter-from-up {
+  animation-name: slide-in-from-top;
+}
+
+.classroom-scene--enter-from-none {
+  animation-name: none;
+}
+
+@keyframes slide-in-from-right {
+  from {
+    transform: translateX(6%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-from-left {
+  from {
+    transform: translateX(-6%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-from-bottom {
+  from {
+    transform: translateY(8%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-from-top {
+  from {
+    transform: translateY(-8%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Shared "room view" frame used by whiteboard/left/right scenes */
+.room-view {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  padding: var(--frame-width);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.room-view__surface {
+  position: relative;
+  flex: 1;
+  border-radius: var(--radius-md);
+  border: var(--frame-width) solid var(--color-wood);
+  box-shadow: inset 0 0 0 4px var(--color-wood-dark),
+    0 10px 30px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+}
+
+.room-view__title {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(244, 241, 228, 0.55);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.classroom-scene__placeholder-note {
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+  background: var(--color-chalk);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--color-wood-light);
+}
