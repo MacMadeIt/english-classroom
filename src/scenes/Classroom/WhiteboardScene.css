@@ -1,11 +1,6 @@
 .whiteboard-surface {
-  background: var(--color-whiteboard);
-  background-image: linear-gradient(
-      var(--color-whiteboard-edge) 1px,
-      transparent 1px
-    ),
-    linear-gradient(90deg, var(--color-whiteboard-edge) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-image: url("/images/classroom/front.png");
+  background-size: cover;
   background-position: center;
 }
 
