@@ -94,17 +94,19 @@ export default function ClassroomLayout() {
 
   return (
     <div className="classroom-shell">
-      <TopBar />
-
-      {canEdit && (
-        <button
-          type="button"
-          className={`classroom-edit-toggle tap-target${editMode ? " classroom-edit-toggle--on" : ""}`}
-          onClick={() => setEditMode((v) => !v)}
-        >
-          {editMode ? "Done editing" : "Edit classroom"}
-        </button>
-      )}
+      <TopBar
+        rightExtra={
+          canEdit && (
+            <button
+              type="button"
+              className={`classroom-edit-toggle tap-target${editMode ? " classroom-edit-toggle--on" : ""}`}
+              onClick={() => setEditMode((v) => !v)}
+            >
+              {editMode ? "Done editing" : "Edit classroom"}
+            </button>
+          )
+        }
+      />
 
       {user?.role === "teacher" && !activeClassroomId && (
         <button

@@ -1,22 +1,72 @@
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import EditableHotspotLayer from "../../components/EditableHotspotLayer";
+import BoardItemsLayer from "../../components/BoardItemsLayer";
+import ZoneEditorOverlay from "../../components/ZoneEditorOverlay";
 import { useLiveHotspots } from "../../hooks/useLiveHotspots";
+import { useLiveBoardItems } from "../../hooks/useLiveBoardItems";
+import { useSceneZones } from "../../hooks/useSceneZones";
 import "./SideWallScene.css";
+
+const SCENE = "right";
 
 export default function RightWallScene() {
   const { openActivity, classroomId, editMode } = useOutletContext();
-  const { hotspots } = useLiveHotspots(classroomId, "right");
+  const { hotspots } = useLiveHotspots(classroomId, SCENE);
+  const { items } = useLiveBoardItems(classroomId, SCENE);
+  const { zones, saveZones } = useSceneZones(SCENE);
+  const [tool, setTool] = useState("hotspot");
+  const [zoneEditOpen, setZoneEditOpen] = useState(false);
 
   return (
     <div className="room-view">
       <div className="room-view__surface side-wall-surface side-wall-surface--right">
+        <BoardItemsLayer
+          classroomId={classroomId}
+          scene={SCENE}
+          items={items}
+          zones={zones}
+          editMode={editMode && !zoneEditOpen}
+          allowCreate={tool === "board"}
+        />
         <EditableHotspotLayer
           classroomId={classroomId}
-          scene="right"
+          scene={SCENE}
           hotspots={hotspots}
-          editMode={editMode}
+          editMode={editMode && !zoneEditOpen}
+          allowCreate={tool === "hotspot"}
           onOpenActivity={openActivity}
         />
+
+        {editMode && !zoneEditOpen && (
+          <div className="scene-tool-switcher" data-hotspot-ui data-board-item-ui>
+            <button
+              type="button"
+              className={tool === "hotspot" ? "scene-tool-switcher__btn--active" : ""}
+              onClick={() => setTool("hotspot")}
+            >
+              Hotspots
+            </button>
+            <button
+              type="button"
+              className={tool === "board" ? "scene-tool-switcher__btn--active" : ""}
+              onClick={() => setTool("board")}
+            >
+              Text / Images
+            </button>
+            <button type="button" onClick={() => setZoneEditOpen(true)}>
+              Edit board area
+            </button>
+          </div>
+        )}
+
+        {zoneEditOpen && (
+          <ZoneEditorOverlay
+            zones={zones}
+            onSaveZones={saveZones}
+            onClose={() => setZoneEditOpen(false)}
+          />
+        )}
       </div>
     </div>
   );

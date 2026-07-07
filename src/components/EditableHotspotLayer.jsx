@@ -14,6 +14,7 @@ export default function EditableHotspotLayer({
   scene,
   hotspots,
   editMode,
+  allowCreate = true,
   lightTheme,
   onOpenActivity,
 }) {
@@ -24,7 +25,7 @@ export default function EditableHotspotLayer({
   const [gamePickerOpen, setGamePickerOpen] = useState(false);
 
   function handleSurfaceClick(e) {
-    if (!editMode || !classroomId) return;
+    if (!editMode || !classroomId || !allowCreate) return;
     if (e.target.closest("[data-hotspot-ui]")) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
@@ -100,7 +101,9 @@ export default function EditableHotspotLayer({
 
   return (
     <div
-      className={`editable-hotspot-layer${editMode ? " editable-hotspot-layer--edit" : ""}`}
+      className={`editable-hotspot-layer${editMode ? " editable-hotspot-layer--edit" : ""}${
+        editMode && !allowCreate ? " editable-hotspot-layer--inactive" : ""
+      }`}
       onClick={handleSurfaceClick}
     >
       {hotspots.map((h) =>

@@ -15,6 +15,17 @@
   );
   z-index: 20;
   color: var(--color-chalk);
+  /* Only the actual buttons inside should catch clicks - the empty
+     background must never block content underneath (e.g. a scene's own
+     tool switcher positioned near the top of the screen). */
+  pointer-events: none;
+}
+
+.top-bar__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: auto;
 }
 
 .top-bar__identity {

@@ -81,17 +81,34 @@
 
 /* Shared "room view" frame used by whiteboard/left/right/back scenes.
    Full-bleed now that real background images are in place - no wood
-   frame border, no inset padding. */
+   frame border, no inset padding.
+
+   The surface is locked to --scene-aspect-ratio (matching the actual
+   generated images) and letterboxed within the shell. This is what
+   keeps hotspot x/y percentages landing in the right spot on the image
+   at any window size - without the lock, background-size:cover would
+   crop the image differently depending on the window's shape, so a
+   hotspot placed at "14%, 20%" would end up over different parts of the
+   image on a wide monitor vs. a tall phone. */
 .room-view {
   position: relative;
   height: 100%;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .room-view__surface {
   position: relative;
-  height: 100%;
+  aspect-ratio: var(--scene-aspect-ratio) / 1;
   width: 100%;
+  /* Caps width so height never exceeds the available space - see note
+     above on why 100dvh is safe to reference here: .room-view always
+     spans the full height of .classroom-shell, which is itself locked
+     to 100dvh. */
+  max-width: calc(100dvh * var(--scene-aspect-ratio));
   overflow: hidden;
 }
 
@@ -116,18 +133,15 @@
 }
 
 .classroom-edit-toggle {
-  position: fixed;
-  top: var(--space-3);
-  right: var(--space-3);
-  z-index: 25;
-  min-height: 40px;
+  min-height: 36px;
   padding: 0 var(--space-3);
   border-radius: 999px;
   border: 2px solid var(--color-marker-blue);
   background: rgba(24, 41, 34, 0.85);
   color: var(--color-chalk);
   font-weight: 700;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
 }
 
 .classroom-edit-toggle--on {
@@ -149,4 +163,33 @@
   color: var(--color-ink);
   font-weight: 700;
   font-size: var(--fs-xs);
+}
+
+.scene-tool-switcher {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  background: rgba(24, 41, 34, 0.85);
+  padding: 4px;
+  border-radius: 999px;
+  z-index: 12;
+}
+
+.scene-tool-switcher button {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--color-chalk);
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.scene-tool-switcher__btn--active {
+  background: var(--color-marker-blue) !important;
 }

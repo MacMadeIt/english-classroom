@@ -9,6 +9,7 @@
   align-items: center;
   gap: 4px;
   color: var(--color-chalk);
+  z-index: 5;
 }
 
 .hotspot__ring {

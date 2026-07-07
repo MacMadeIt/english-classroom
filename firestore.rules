@@ -104,5 +104,33 @@ service cloud.firestore {
                     && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
+
+    // Allowed placement zones for board text/images (e.g. "the writable
+    // area of the whiteboard"). This is GLOBAL, app-wide config - one
+    // doc per scene, shared by every classroom, since every classroom
+    // currently uses the same background images. NOT scoped per
+    // classroom or per teacher.
+    //
+    // TODO: any teacher can currently redraw these zones for the whole
+    // app, which is fine for now (single-developer testing stage) but
+    // should be locked down to a real site-admin role before this app
+    // has multiple independent teachers, so one teacher can't disrupt
+    // every other classroom's board layout.
+    match /sceneZones/{scene} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && userDoc(request.auth.uid).role == "teacher";
+    }
+
+    match /classrooms/{classroomId}/boardItems/{itemId} {
+      function classroomDoc() {
+        return get(/databases/$(database)/documents/classrooms/$(classroomId)).data;
+      }
+
+      allow read: if isSignedIn() && (
+        classroomDoc().teacherId == request.auth.uid ||
+        classroomId in userDoc(request.auth.uid).get("classroomIds", [])
+      );
+      allow write: if isSignedIn() && classroomDoc().teacherId == request.auth.uid;
+    }
   }
 }

@@ -1,10 +1,15 @@
 .editable-hotspot-layer {
   position: absolute;
   inset: 0;
+  z-index: 3;
 }
 
 .editable-hotspot-layer--edit {
   cursor: crosshair;
+}
+
+.editable-hotspot-layer--inactive {
+  pointer-events: none;
 }
 
 .editable-hotspot-layer__item {

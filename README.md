@@ -161,3 +161,20 @@ above.
   game is immediately visible/usable by every other teacher, with no
   reporting/flagging mechanism yet. Fine at small scale, worth revisiting
   before wider rollout.
+- **Scene zones are global, not per-classroom** — the "allowed board
+  area" for text/images (front wall, right wall) is one shared config
+  for the whole app (`sceneZones/{scene}` in Firestore), since every
+  classroom currently uses the same background images. Any teacher can
+  currently redraw these zones for everyone - fine while there's one
+  real teacher testing this, but should move to a real site-admin role
+  before other teachers are on the platform (see the TODO in
+  `firestore.rules`).
+- **Zone clamping uses a bounding envelope, not exact shapes** — dragging
+  or resizing a text/image box is constrained to the combined rectangle
+  covering all zones on that scene, not each zone's exact boundaries.
+  Fine for one or two simple rectangles (today's setup); could let an
+  item drift into a gap between oddly-arranged, non-overlapping zones.
+- **Firebase Storage needs enabling** — board-item images need Storage
+  turned on in the Firebase console (Build > Storage > Get started) and
+  `storage.rules` deployed (`firebase deploy --only storage`) before
+  uploads will work.

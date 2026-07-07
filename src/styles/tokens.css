@@ -27,6 +27,7 @@
 
   /* Type */
   --font-display: "Caveat", cursive;
+  --font-board-text: "Patrick Hand", cursive;
   --font-body: "Nunito", system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;
 
@@ -51,6 +52,12 @@
   --radius-lg: 22px;
   --frame-width: clamp(14px, 3vw, 34px);
   --max-content-width: 1180px;
+  /* Matches the generated classroom images (2:1, landscape). If new
+     images come in at a different ratio, update this one value - every
+     scene locks to it so hotspot x/y percentages stay accurate at any
+     window size instead of drifting when background-size:cover crops
+     differently at different aspect ratios. */
+  --scene-aspect-ratio: 2;
 
   /* Motion */
   --ease-scene: cubic-bezier(0.65, 0, 0.35, 1);

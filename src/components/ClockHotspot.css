@@ -1,7 +1,7 @@
 .clock-hotspot-wrap {
   position: absolute;
   transform: translate(-50%, -50%);
-  z-index: 2;
+  z-index: 6;
 }
 
 .clock-hotspot-hit {
