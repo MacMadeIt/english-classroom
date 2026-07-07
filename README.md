@@ -115,6 +115,23 @@ classrooms/{id}         { name, teacherId }
 classrooms/{id}/hotspots/{id}   { scene, x, y, label, type, activity, icon? }
 ```
 
+## Setting up your site-admin account
+
+The "Edit board area" tool (drawing the zones where teachers can place
+text/images) is restricted to a site-admin flag, not the teacher role
+itself - otherwise any teacher could redraw the shared board areas for
+everyone. To grant yourself access:
+
+1. Firebase console → Firestore Database → `users` collection
+2. Find your own user document (matches your account's uid - check
+   Authentication → Users to find it if needed)
+3. Add a field: `isSiteAdmin` (boolean) → `true`
+4. Refresh the app - "Edit board area" should now appear on the
+   whiteboard/right wall in Edit Mode
+
+This is a manual, console-only action by design - there's no in-app way
+to grant this to yourself or anyone else.
+
 ## Deploying to Netlify
 
 `netlify.toml` is already set up (`npm run build`, publishes `dist/`,
@@ -164,11 +181,10 @@ above.
 - **Scene zones are global, not per-classroom** — the "allowed board
   area" for text/images (front wall, right wall) is one shared config
   for the whole app (`sceneZones/{scene}` in Firestore), since every
-  classroom currently uses the same background images. Any teacher can
-  currently redraw these zones for everyone - fine while there's one
-  real teacher testing this, but should move to a real site-admin role
-  before other teachers are on the platform (see the TODO in
-  `firestore.rules`).
+  classroom currently uses the same background images. Only an account
+  with `isSiteAdmin: true` on its Firestore user doc can redraw these
+  (regular teachers can't) - see "Setting up your site-admin account"
+  below.
 - **Zone clamping uses a bounding envelope, not exact shapes** — dragging
   or resizing a text/image box is constrained to the combined rectangle
   covering all zones on that scene, not each zone's exact boundaries.

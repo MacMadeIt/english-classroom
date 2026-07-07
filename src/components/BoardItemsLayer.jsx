@@ -260,9 +260,13 @@ export default function BoardItemsLayer({ classroomId, scene, items, zones, edit
             onPointerDown={(e) => handleDragStart(e, item)}
           >
             {item.type === "text" ? (
-              <span className="board-item__text">{item.content}</span>
+              <div className="board-item__content">
+                <span className="board-item__text">{item.content}</span>
+              </div>
             ) : (
-              <img src={item.imageUrl} alt="" className="board-item__image" draggable={false} />
+              <div className="board-item__content">
+                <img src={item.imageUrl} alt="" className="board-item__image" draggable={false} />
+              </div>
             )}
 
             {editMode && (

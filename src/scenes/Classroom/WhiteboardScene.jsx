@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import EditableHotspotLayer from "../../components/EditableHotspotLayer";
 import BoardItemsLayer from "../../components/BoardItemsLayer";
 import ZoneEditorOverlay from "../../components/ZoneEditorOverlay";
+import { useAuth } from "../../context/AuthContext";
 import { useLiveHotspots } from "../../hooks/useLiveHotspots";
 import { useLiveBoardItems } from "../../hooks/useLiveBoardItems";
 import { useSceneZones } from "../../hooks/useSceneZones";
@@ -12,6 +13,7 @@ const SCENE = "front";
 
 export default function WhiteboardScene() {
   const { openActivity, classroomId, editMode } = useOutletContext();
+  const { user } = useAuth();
   const { hotspots } = useLiveHotspots(classroomId, SCENE);
   const { items } = useLiveBoardItems(classroomId, SCENE);
   const { zones, saveZones } = useSceneZones(SCENE);
@@ -55,13 +57,15 @@ export default function WhiteboardScene() {
             >
               Text / Images
             </button>
-            <button type="button" onClick={() => setZoneEditOpen(true)}>
-              Edit board area
-            </button>
+            {user?.isSiteAdmin && (
+              <button type="button" onClick={() => setZoneEditOpen(true)}>
+                Edit board area
+              </button>
+            )}
           </div>
         )}
 
-        {zoneEditOpen && (
+        {zoneEditOpen && user?.isSiteAdmin && (
           <ZoneEditorOverlay
             zones={zones}
             onSaveZones={saveZones}

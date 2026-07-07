@@ -37,7 +37,7 @@ export default function LoginScene() {
           <p className="login-card__demo-note">
             Demo mode — Firebase isn't connected yet, so any email/password
             works. Include "teacher" or "school" in the email to sign in as
-            that role.
+            that role, or "siteadmin" to also get site-admin access.
           </p>
         )}
 

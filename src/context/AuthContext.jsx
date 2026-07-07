@@ -94,6 +94,7 @@ export function AuthProvider({ children }) {
         parentPinSet: Boolean(profile.parentPinHash),
         classroomIds: profile.classroomIds || [],
         orgId: profile.orgId || null,
+        isSiteAdmin: Boolean(profile.isSiteAdmin),
       });
       setLoading(false);
     });
@@ -117,6 +118,7 @@ export function AuthProvider({ children }) {
         parentPinSet: true,
         classroomIds: ["demo-classroom"],
         orgId: null,
+        isSiteAdmin: email.includes("siteadmin"),
       });
       return;
     }
@@ -197,6 +199,7 @@ export function AuthProvider({ children }) {
       parentPinSet: Boolean(profile.parentPinHash),
       classroomIds: profile.classroomIds || [],
       orgId: profile.orgId || null,
+      isSiteAdmin: Boolean(profile.isSiteAdmin),
     }));
   }
 
