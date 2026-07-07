@@ -1,19 +1,25 @@
 import { useOutletContext } from "react-router-dom";
-import Hotspot from "../../components/Hotspot";
-import { hotspots } from "../../data/classroomContent";
+import EditableHotspotLayer from "../../components/EditableHotspotLayer";
+import { useLiveHotspots } from "../../hooks/useLiveHotspots";
 import "./DeskScene.css";
 
 export default function DeskScene() {
-  const { openActivity } = useOutletContext();
+  const { openActivity, classroomId, editMode } = useOutletContext();
+  const { hotspots } = useLiveHotspots(classroomId, "desk");
 
   return (
     <div className="room-view">
       <div className="room-view__surface desk-surface">
         <div className="desk-surface__notebook" aria-hidden="true" />
         <h2 className="desk-surface__heading">Your Desk</h2>
-        {hotspots.desk.map((h) => (
-          <Hotspot key={h.id} {...h} theme="light" onOpenActivity={openActivity} />
-        ))}
+        <EditableHotspotLayer
+          classroomId={classroomId}
+          scene="desk"
+          hotspots={hotspots}
+          editMode={editMode}
+          lightTheme
+          onOpenActivity={openActivity}
+        />
       </div>
     </div>
   );

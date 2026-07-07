@@ -123,14 +123,36 @@ and redirects all paths to `index.html` so client-side routes like
 Netlify and it should build with no extra config beyond the env vars
 above.
 
-## Before shipping (not yet built)
+## Planned (deliberately deferred, not forgotten)
 
-- **Server-side PIN check** — the parent PIN is currently unlocked
-  client-side for demo purposes. Move verification to a Cloud Function
-  that checks a hash, so the PIN isn't just sitting in the client.
-- **Teacher content editor** — a screen for teachers to create/place
-  hotspots and games, writing to the `hotspots` shape above.
-- **Real game components** — the modal currently shows a placeholder;
-  each `activity.kind` (e.g. `"game"`) should render its own component.
-- **Firestore security rules** — restrict writes to a classroom's
-  teacher, and reads to that classroom's students/parent.
+- **Teacher game builder + shared library** — a Wordwall-style system:
+  teachers build games from templates (matching pairs, quizzes, etc.),
+  save them to a shared Firestore collection visible to every teacher on
+  the platform, and attach a chosen game to a hotspot instead of writing
+  one from scratch each time. This is the single biggest remaining piece
+  of the whole project — bigger than everything built so far — and
+  deserves its own dedicated build, starting with one template type
+  end-to-end (build → save → find in library → play) before adding more.
+- **Live RSS feed on the back-wall computer** — the computer hotspot is
+  static platform content for now (see `src/components/ComputerHotspot.jsx`).
+  A real news/current-events feed needs a Cloud Function to fetch RSS
+  server-side (browsers block cross-origin XML requests), so it's its
+  own follow-up, not a quick add.
+
+## Before shipping (rough edges from the current build)
+
+- **Bump `firebase-functions`** — `functions/package.json` is on an
+  older version; `npm install --save firebase-functions@latest` inside
+  `functions/` before the next deploy, but check the callable-function
+  syntax still matches (Firebase warns of breaking changes).
+- **Node engine drift** — keep `functions/package.json`'s `engines.node`
+  current as Google deprecates old runtimes (was bumped 20 → 22 already).
+- **Student roster view** — a teacher can't yet see which students have
+  joined a given class from inside the app (only via the Firestore
+  console).
+- **Real game components** — most hotspots are "note" or "game" kind;
+  "game" still just shows a placeholder message until the game builder
+  above exists.
+- **Hotspot placement is click-anywhere** — works, but the fancier
+  drag-a-widget-from-a-sidebar toolbox experience hasn't been built yet;
+  the add/edit form is functional but basic.

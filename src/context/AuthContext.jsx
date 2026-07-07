@@ -19,6 +19,7 @@ const AuthContext = createContext(null);
 // functions/index.js) - the client never sees the hash or does the
 // comparison itself.
 const PARENT_MODE_SESSION_KEY = "englishClassroom.parentModeUnlocked";
+const ACTIVE_CLASSROOM_SESSION_KEY = "englishClassroom.activeClassroomId";
 
 function callFunction(name) {
   return async (data) => {
@@ -46,6 +47,29 @@ export function AuthProvider({ children }) {
   const [parentModeUnlocked, setParentModeUnlocked] = useState(
     () => sessionStorage.getItem(PARENT_MODE_SESSION_KEY) === "true"
   );
+  const [activeClassroomId, setActiveClassroomIdState] = useState(
+    () => sessionStorage.getItem(ACTIVE_CLASSROOM_SESSION_KEY) || null
+  );
+
+  function setActiveClassroomId(id) {
+    if (id) sessionStorage.setItem(ACTIVE_CLASSROOM_SESSION_KEY, id);
+    else sessionStorage.removeItem(ACTIVE_CLASSROOM_SESSION_KEY);
+    setActiveClassroomIdState(id);
+  }
+
+  // Students usually only have one class - default to it automatically
+  // rather than making them pick. Teachers/school admins choose explicitly
+  // from "My Classes" since they may own several.
+  useEffect(() => {
+    if (
+      user?.role === "student" &&
+      !activeClassroomId &&
+      user.classroomIds?.length
+    ) {
+      setActiveClassroomId(user.classroomIds[0]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.classroomIds, user?.role]);
 
   useEffect(() => {
     if (!isFirebaseConfigured) {
@@ -126,7 +150,9 @@ export function AuthProvider({ children }) {
 
   async function logout() {
     sessionStorage.removeItem(PARENT_MODE_SESSION_KEY);
+    sessionStorage.removeItem(ACTIVE_CLASSROOM_SESSION_KEY);
     setParentModeUnlocked(false);
+    setActiveClassroomIdState(null);
     if (isFirebaseConfigured) await signOut(auth);
     else setUser(null);
   }
@@ -188,6 +214,8 @@ export function AuthProvider({ children }) {
       setParentPin,
       verifyParentPin,
       refreshUserProfile,
+      activeClassroomId,
+      setActiveClassroomId,
       // Classroom/org management - thin wrappers around the Cloud
       // Functions that do the actual atomic, server-validated writes.
       createClassroom: createClassroomFn,
@@ -197,7 +225,7 @@ export function AuthProvider({ children }) {
       createOrgInviteCode: createOrgInviteCodeFn,
       redeemOrgInviteCode: redeemOrgInviteCodeFn,
     }),
-    [user, loading, parentModeUnlocked]
+    [user, loading, parentModeUnlocked, activeClassroomId]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

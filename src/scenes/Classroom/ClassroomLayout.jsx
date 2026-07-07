@@ -3,7 +3,9 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import NavArrow from "../../components/NavArrow";
 import Modal from "../../components/Modal";
+import { useAuth } from "../../context/AuthContext";
 import { wallOrder } from "../../data/classroomContent";
+import { COMPUTER_ACTIVITIES } from "../../components/ComputerHotspot";
 import "./Classroom.css";
 
 const ROUTE_BY_SCENE = {
@@ -32,12 +34,16 @@ const SWIPE_THRESHOLD = 50;
 export default function ClassroomLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, activeClassroomId } = useAuth();
   const currentScene = sceneFromPath(location.pathname);
   const currentWallIndex = wallOrder.indexOf(currentScene);
 
   const [direction, setDirection] = useState("none");
   const [activity, setActivity] = useState(null);
+  const [editMode, setEditMode] = useState(false);
   const touchStart = useRef(null);
+
+  const canEdit = user?.role === "teacher" && Boolean(activeClassroomId);
 
   const goTo = useCallback(
     (nextDirection) => {
@@ -89,6 +95,26 @@ export default function ClassroomLayout() {
     <div className="classroom-shell">
       <TopBar />
 
+      {canEdit && (
+        <button
+          type="button"
+          className={`classroom-edit-toggle tap-target${editMode ? " classroom-edit-toggle--on" : ""}`}
+          onClick={() => setEditMode((v) => !v)}
+        >
+          {editMode ? "Done editing" : "Edit classroom"}
+        </button>
+      )}
+
+      {user?.role === "teacher" && !activeClassroomId && (
+        <button
+          type="button"
+          className="classroom-no-class-banner"
+          onClick={() => navigate("/teacher/classes")}
+        >
+          Pick a class to edit it →
+        </button>
+      )}
+
       {currentScene !== "desk" && (
         <>
           <NavArrow direction="left" label="Look left" onClick={() => goTo("left")} />
@@ -108,7 +134,13 @@ export default function ClassroomLayout() {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <Outlet context={{ openActivity: setActivity }} />
+        <Outlet
+          context={{
+            openActivity: setActivity,
+            classroomId: activeClassroomId,
+            editMode: canEdit && editMode,
+          }}
+        />
       </div>
 
       {activity && (
@@ -119,6 +151,15 @@ export default function ClassroomLayout() {
               Game content goes here — this is the slot where a teacher's
               activity will render once the content editor is built.
             </p>
+          )}
+          {activity.kind === "computer" && (
+            <ul className="classroom-scene__computer-list">
+              {COMPUTER_ACTIVITIES.map((item) => (
+                <li key={item.title}>
+                  <strong>{item.title}</strong> — {item.description}
+                </li>
+              ))}
+            </ul>
           )}
         </Modal>
       )}

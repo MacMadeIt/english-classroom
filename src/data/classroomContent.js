@@ -134,7 +134,7 @@ export const hotspots = {
       x: 32,
       y: 55,
       label: "My Notebook",
-      icon: "📓",
+      icon: "book-open",
       type: "popup",
       activity: {
         title: "My Notebook",
@@ -147,7 +147,7 @@ export const hotspots = {
       x: 62,
       y: 40,
       label: "Today's Worksheet",
-      icon: "📝",
+      icon: "clipboard-list",
       type: "popup",
       activity: {
         title: "Today's Worksheet",
@@ -160,7 +160,7 @@ export const hotspots = {
       x: 80,
       y: 65,
       label: "Pencil Case",
-      icon: "✏️",
+      icon: "pencil",
       type: "popup",
       activity: {
         title: "Pencil Case",

@@ -23,8 +23,12 @@
 }
 
 .hotspot__icon {
-  font-size: 1.3rem;
-  line-height: 1;
+  width: 20px;
+  height: 20px;
+}
+
+.hotspot--on-light .hotspot__icon {
+  color: var(--color-marker-black);
 }
 
 /* Light variant: used on bright backgrounds (e.g. the whiteboard) where

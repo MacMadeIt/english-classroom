@@ -1,27 +1,23 @@
 import { useOutletContext } from "react-router-dom";
-import Hotspot from "../../components/Hotspot";
-import ClockHotspot from "../../components/ClockHotspot";
-import { hotspots } from "../../data/classroomContent";
+import EditableHotspotLayer from "../../components/EditableHotspotLayer";
+import { useLiveHotspots } from "../../hooks/useLiveHotspots";
 import "./WhiteboardScene.css";
 
 export default function WhiteboardScene() {
-  const { openActivity } = useOutletContext();
+  const { openActivity, classroomId, editMode } = useOutletContext();
+  const { hotspots } = useLiveHotspots(classroomId, "front");
 
   return (
     <div className="room-view">
       <div className="room-view__surface whiteboard-surface">
-        {hotspots.front.map((h) =>
-          h.type === "clock" ? (
-            <ClockHotspot key={h.id} {...h} onOpenActivity={openActivity} />
-          ) : (
-            <Hotspot
-              key={h.id}
-              {...h}
-              theme="light"
-              onOpenActivity={openActivity}
-            />
-          )
-        )}
+        <EditableHotspotLayer
+          classroomId={classroomId}
+          scene="front"
+          hotspots={hotspots}
+          editMode={editMode}
+          lightTheme
+          onOpenActivity={openActivity}
+        />
       </div>
     </div>
   );

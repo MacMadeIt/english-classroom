@@ -1,0 +1,53 @@
+import {
+  BookOpen,
+  Gamepad2,
+  MessageCircle,
+  Star,
+  Award,
+  Music,
+  Video,
+  Image as ImageIcon,
+  Link2,
+  Bell,
+  CalendarDays,
+  HelpCircle,
+  Pencil,
+  ClipboardList,
+  Puzzle,
+  Volume2,
+  Mic,
+  Globe,
+  Lightbulb,
+  Trophy,
+  Palette,
+  Rocket,
+} from "lucide-react";
+
+export const HOTSPOT_ICONS = [
+  { id: "book-open", label: "Book", Icon: BookOpen },
+  { id: "gamepad", label: "Game", Icon: Gamepad2 },
+  { id: "message-circle", label: "Chat", Icon: MessageCircle },
+  { id: "star", label: "Star", Icon: Star },
+  { id: "award", label: "Award", Icon: Award },
+  { id: "music", label: "Music", Icon: Music },
+  { id: "video", label: "Video", Icon: Video },
+  { id: "image", label: "Image", Icon: ImageIcon },
+  { id: "link", label: "Link", Icon: Link2 },
+  { id: "bell", label: "Announcement", Icon: Bell },
+  { id: "calendar", label: "Calendar", Icon: CalendarDays },
+  { id: "help-circle", label: "Question", Icon: HelpCircle },
+  { id: "pencil", label: "Writing", Icon: Pencil },
+  { id: "clipboard-list", label: "Worksheet", Icon: ClipboardList },
+  { id: "puzzle", label: "Puzzle", Icon: Puzzle },
+  { id: "volume", label: "Listening", Icon: Volume2 },
+  { id: "mic", label: "Speaking", Icon: Mic },
+  { id: "globe", label: "World", Icon: Globe },
+  { id: "lightbulb", label: "Idea", Icon: Lightbulb },
+  { id: "trophy", label: "Achievement", Icon: Trophy },
+  { id: "palette", label: "Art", Icon: Palette },
+  { id: "rocket", label: "Launch", Icon: Rocket },
+];
+
+export function getHotspotIcon(id) {
+  return HOTSPOT_ICONS.find((i) => i.id === id) || null;
+}

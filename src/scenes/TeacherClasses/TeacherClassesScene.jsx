@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { useAuth } from "../../context/AuthContext";
 import { db, isFirebaseConfigured } from "../../firebase";
 import "./TeacherClassesScene.css";
 
 export default function TeacherClassesScene() {
-  const { user, createClassroom, regenerateClassCode, redeemOrgInviteCode, refreshUserProfile } =
-    useAuth();
+  const {
+    user,
+    createClassroom,
+    regenerateClassCode,
+    redeemOrgInviteCode,
+    refreshUserProfile,
+    setActiveClassroomId,
+  } = useAuth();
+  const navigate = useNavigate();
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newClassName, setNewClassName] = useState("");
@@ -93,6 +100,11 @@ export default function TeacherClassesScene() {
     }
   }
 
+  function handleViewClassroom(classroomId) {
+    setActiveClassroomId(classroomId);
+    navigate("/classroom");
+  }
+
   return (
     <div className="teacher-classes-scene">
       <div className="teacher-classes-card">
@@ -138,13 +150,21 @@ export default function TeacherClassesScene() {
                     Class code: <strong>{c.classCode}</strong>
                   </p>
                 </div>
-                <button
-                  className="teacher-classes-list__regenerate"
-                  onClick={() => handleRegenerate(c.id)}
-                  disabled={regeneratingId === c.id}
-                >
-                  {regeneratingId === c.id ? "…" : "New code"}
-                </button>
+                <div className="teacher-classes-list__actions">
+                  <button
+                    className="teacher-classes-list__regenerate"
+                    onClick={() => handleRegenerate(c.id)}
+                    disabled={regeneratingId === c.id}
+                  >
+                    {regeneratingId === c.id ? "…" : "New code"}
+                  </button>
+                  <button
+                    className="teacher-classes-list__view"
+                    onClick={() => handleViewClassroom(c.id)}
+                  >
+                    View / edit →
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

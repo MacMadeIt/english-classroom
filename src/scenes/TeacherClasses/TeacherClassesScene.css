@@ -101,6 +101,13 @@
   background: var(--color-chalk);
   border-radius: var(--radius-md);
   padding: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.teacher-classes-list__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .teacher-classes-list__name {
@@ -129,6 +136,21 @@
 .teacher-classes-list__regenerate:hover {
   background: var(--color-wood);
   color: var(--color-chalk);
+}
+
+.teacher-classes-list__view {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.teacher-classes-list__view:hover {
+  background: var(--color-marker-blue-dark);
 }
 
 .teacher-classes-card__hint {

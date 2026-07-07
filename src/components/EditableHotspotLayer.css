@@ -1,0 +1,144 @@
+.editable-hotspot-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.editable-hotspot-layer--edit {
+  cursor: crosshair;
+}
+
+.editable-hotspot-layer__item {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.editable-hotspot-layer__item > * {
+  pointer-events: auto;
+}
+
+.editable-hotspot-layer__delete {
+  position: absolute;
+  transform: translate(6px, -46px);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--color-marker-red);
+  background: var(--color-paper);
+  color: var(--color-marker-red);
+  font-size: 1rem;
+  line-height: 1;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.editable-hotspot-layer__delete:hover {
+  background: var(--color-marker-red);
+  color: var(--color-paper);
+}
+
+.edit-hotspot-form {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: min(280px, 80vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--color-paper);
+  border: 2px solid var(--color-wood);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  z-index: 10;
+  cursor: default;
+}
+
+.edit-hotspot-form input,
+.edit-hotspot-form select,
+.edit-hotspot-form textarea {
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-paper-shadow);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-sm);
+  font-family: var(--font-body);
+}
+
+.edit-hotspot-form textarea {
+  padding: var(--space-2);
+  resize: vertical;
+}
+
+.edit-hotspot-form__icons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.edit-hotspot-form__icon-btn {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-paper-shadow);
+  background: var(--color-chalk);
+  color: var(--color-ink-soft);
+  min-height: 32px;
+}
+
+.edit-hotspot-form__icon-btn--selected {
+  border-color: var(--color-marker-blue);
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+}
+
+.edit-hotspot-form__error {
+  color: var(--color-marker-red);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  margin: 0;
+}
+
+.edit-hotspot-form__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.edit-hotspot-form__actions button {
+  flex: 1;
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: none;
+  font-weight: 700;
+}
+
+.edit-hotspot-form__actions button[type="button"] {
+  background: var(--color-paper-shadow);
+  color: var(--color-ink);
+}
+
+.edit-hotspot-form__actions button[type="submit"] {
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+}
+
+.edit-hotspot-form__actions button:disabled {
+  opacity: 0.5;
+}
+
+.edit-hotspot-form__delete {
+  background: transparent !important;
+  color: var(--color-marker-red) !important;
+  border: 2px solid var(--color-marker-red) !important;
+  flex: 0 0 auto !important;
+  padding: 0 var(--space-2);
+}
+
+.edit-hotspot-form__delete:hover {
+  background: var(--color-marker-red) !important;
+  color: var(--color-paper) !important;
+}
