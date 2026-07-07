@@ -8,6 +8,7 @@ export default function SettingsScene() {
     user,
     logout,
     setParentPin,
+    verifyParentPin,
     parentModeUnlocked,
     unlockParentMode,
     exitParentMode,
@@ -20,6 +21,7 @@ export default function SettingsScene() {
     user?.parentPinSet ? "enter" : "create"
   ); // "enter" | "create"
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [showPinPrompt, setShowPinPrompt] = useState(false);
 
   function handleToggleParentMode() {
@@ -27,30 +29,48 @@ export default function SettingsScene() {
       exitParentMode();
       return;
     }
+    setError("");
     setShowPinPrompt(true);
   }
 
   async function handleCreatePin(e) {
     e.preventDefault();
-    if (newPin.length < 4) {
-      setError("Use at least 4 digits so it's easy to remember.");
+    if (!/^\d{4,6}$/.test(newPin)) {
+      setError("Use 4-6 digits so it's easy to remember.");
       return;
     }
-    await setParentPin(newPin);
-    unlockParentMode();
-    setShowPinPrompt(false);
-    setError("");
+    setSubmitting(true);
+    try {
+      await setParentPin(newPin);
+      unlockParentMode();
+      setShowPinPrompt(false);
+      setError("");
+      setNewPin("");
+    } catch (err) {
+      setError("Couldn't save that PIN - try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function handleEnterPin(e) {
+  async function handleEnterPin(e) {
     e.preventDefault();
-    // NOTE: real PIN verification happens server-side (Cloud Function)
-    // against the stored hash. This demo just unlocks — wire this up
-    // to an actual check before shipping.
-    unlockParentMode();
-    setShowPinPrompt(false);
-    setPinInput("");
-    setError("");
+    setSubmitting(true);
+    try {
+      const valid = await verifyParentPin(pinInput);
+      if (!valid) {
+        setError("That PIN doesn't match - try again.");
+        return;
+      }
+      unlockParentMode();
+      setShowPinPrompt(false);
+      setPinInput("");
+      setError("");
+    } catch (err) {
+      setError("Couldn't check that PIN - try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -64,34 +84,75 @@ export default function SettingsScene() {
           Signed in as <strong>{user?.displayName}</strong> ({user?.role})
         </p>
 
-        <section className="settings-section">
-          <div className="settings-section__row">
-            <div>
-              <h2>Parent View</h2>
-              <p>
-                A parent can check progress here without needing a separate
-                account — just switch this on with the family PIN.
-              </p>
+        {user?.role === "student" && (
+          <section className="settings-section">
+            <div className="settings-section__row">
+              <div>
+                <h2>Parent View</h2>
+                <p>
+                  A parent can check progress here without needing a separate
+                  account — just switch this on with the family PIN.
+                </p>
+              </div>
+              <button
+                role="switch"
+                aria-checked={parentModeUnlocked}
+                className={`switch tap-target${parentModeUnlocked ? " switch--on" : ""}`}
+                onClick={handleToggleParentMode}
+              >
+                <span className="switch__thumb" />
+              </button>
             </div>
-            <button
-              role="switch"
-              aria-checked={parentModeUnlocked}
-              className={`switch tap-target${parentModeUnlocked ? " switch--on" : ""}`}
-              onClick={handleToggleParentMode}
-            >
-              <span className="switch__thumb" />
-            </button>
-          </div>
 
-          {parentModeUnlocked && (
+            {parentModeUnlocked && (
+              <button
+                className="settings-section__link-button"
+                onClick={() => navigate("/parent")}
+              >
+                Go to Parent Dashboard →
+              </button>
+            )}
+          </section>
+        )}
+
+        {user?.role === "student" && (
+          <section className="settings-section">
+            <h2>Classes</h2>
+            <p>Join another class with a code from your teacher.</p>
             <button
               className="settings-section__link-button"
-              onClick={() => navigate("/parent")}
+              onClick={() => navigate("/join-class")}
             >
-              Go to Parent Dashboard →
+              Join a class →
             </button>
-          )}
-        </section>
+          </section>
+        )}
+
+        {user?.role === "teacher" && (
+          <section className="settings-section">
+            <h2>Classes</h2>
+            <p>Create classes and manage their class codes.</p>
+            <button
+              className="settings-section__link-button"
+              onClick={() => navigate("/teacher/classes")}
+            >
+              Manage my classes →
+            </button>
+          </section>
+        )}
+
+        {user?.role === "school_admin" && (
+          <section className="settings-section">
+            <h2>School</h2>
+            <p>Manage your school profile and invite teachers.</p>
+            <button
+              className="settings-section__link-button"
+              onClick={() => navigate("/school")}
+            >
+              School dashboard →
+            </button>
+          </section>
+        )}
 
         <section className="settings-section">
           <h2>Account</h2>
@@ -148,8 +209,8 @@ export default function SettingsScene() {
               >
                 Cancel
               </button>
-              <button type="submit" className="pin-card__confirm">
-                {mode === "create" ? "Save PIN" : "Unlock"}
+              <button type="submit" className="pin-card__confirm" disabled={submitting}>
+                {submitting ? "…" : mode === "create" ? "Save PIN" : "Unlock"}
               </button>
             </div>
           </form>

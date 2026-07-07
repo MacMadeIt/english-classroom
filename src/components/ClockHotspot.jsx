@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import "./ClockHotspot.css";
 
+// The clock itself is drawn into the wall image now (not this component).
+// This just places an invisible clickable circle exactly on top of that
+// drawn clock. On click, a matching illustrated clock face fades in over
+// the real one, winds up, flies off screen, then disappears - which
+// reveals the real (static) clock in the image underneath again, making
+// it look like it flew off and came back a few seconds later.
+//
+// TUNING: x/y are % position within the wall image, size is the overlay
+// clock's diameter in px. Adjust these three to line up with wherever
+// the clock actually sits in your front.png image.
+
 const PHASE = {
   IDLE: "idle",
   WINDING: "winding",

@@ -98,3 +98,15 @@
   opacity: 0.6;
   cursor: default;
 }
+
+.login-card__signup-link {
+  text-align: center;
+  margin-top: var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+}
+
+.login-card__signup-link a {
+  color: var(--color-marker-blue-dark);
+  font-weight: 700;
+}

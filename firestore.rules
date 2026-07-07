@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Permission model:
+//   student      - reads classrooms/hotspots they've joined; writes nothing
+//                   except their own profile fields (see below)
+//   teacher      - full read/write on hotspots ONLY within classrooms they own
+//   school_admin - reads orgs/classrooms under their org (management view);
+//                   doesn't touch hotspot content directly
+//
+// classrooms and the classCodes/orgInviteCodes lookup collections are only
+// ever written by Cloud Functions (using the Admin SDK, which bypasses these
+// rules entirely) - so this file marks direct client writes to them as
+// `allow write: if false`. That's intentional, not a bug: creating a
+// classroom, regenerating its code, joining by code, and org invites all
+// touch more than one document at once and need to happen atomically and
+// with server-side validation (see functions/index.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() && request.auth.uid == userId
+                    && request.resource.data.role in ["student", "teacher", "school_admin"];
+
+      // Role, classroomIds, and orgId are only ever changed by Cloud
+      // Functions (join-by-code, org invite redemption, etc). Client
+      // updates are allowed for everything else a user manages themselves
+      // (display name, parent PIN hash set via the setParentPin function -
+      // also server-side, so it won't actually arrive as a client write,
+      // but harmless to allow the field here since the hash alone is
+      // useless without the function's verify step).
+      allow update: if isSignedIn() && request.auth.uid == userId
+                    && request.resource.data.role == resource.data.role
+                    && request.resource.data.classroomIds == resource.data.classroomIds
+                    && request.resource.data.get("orgId", null) == resource.data.get("orgId", null);
+
+      allow delete: if false;
+    }
+
+    match /organizations/{orgId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Cloud Functions only (createOrganization sets the creator's orgId atomically too)
+    }
+
+    match /classrooms/{classroomId} {
+      allow read: if isSignedIn() && (
+        resource.data.teacherId == request.auth.uid ||
+        classroomId in userDoc(request.auth.uid).get("classroomIds", [])
+      );
+      allow write: if false; // Cloud Functions only
+    }
+
+    match /classrooms/{classroomId}/hotspots/{hotspotId} {
+      function classroomDoc() {
+        return get(/databases/$(database)/documents/classrooms/$(classroomId)).data;
+      }
+
+      allow read: if isSignedIn() && (
+        classroomDoc().teacherId == request.auth.uid ||
+        classroomId in userDoc(request.auth.uid).get("classroomIds", [])
+      );
+
+      // Teachers manage hotspots directly from the client (this is normal,
+      // frequent read/write - no need to route it through a Cloud
+      // Function), but ONLY within a classroom they own.
+      allow write: if isSignedIn() && classroomDoc().teacherId == request.auth.uid;
+    }
+
+    match /classCodes/{code} {
+      allow read, write: if false; // Cloud Functions only
+    }
+
+    match /orgInviteCodes/{code} {
+      allow read, write: if false; // Cloud Functions only
+    }
+  }
+}

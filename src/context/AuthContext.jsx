@@ -1,23 +1,47 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut,
 } from "firebase/auth";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
-import { auth, db, isFirebaseConfigured } from "../firebase";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { httpsCallable } from "firebase/functions";
+import { auth, db, functions, isFirebaseConfigured } from "../firebase";
 
 const AuthContext = createContext(null);
 
 // Parents don't get a separate login. A parent sits down at their child's
 // already-logged-in account, opens Settings, and flips "Parent View" on.
 // That's a per-session unlock (confirmed by a PIN the parent sets once),
-// not a separate identity — so it lives here as UI state, not as its own
-// auth role.
+// not a separate identity - so it lives here as UI state, not as its own
+// auth role. The PIN itself is hashed and checked server-side (see
+// functions/index.js) - the client never sees the hash or does the
+// comparison itself.
 const PARENT_MODE_SESSION_KEY = "englishClassroom.parentModeUnlocked";
 
+function callFunction(name) {
+  return async (data) => {
+    if (!isFirebaseConfigured) {
+      throw new Error("Connect Firebase to use this feature.");
+    }
+    const fn = httpsCallable(functions, name);
+    const result = await fn(data);
+    return result.data;
+  };
+}
+
+const createClassroomFn = callFunction("createClassroom");
+const regenerateClassCodeFn = callFunction("regenerateClassCode");
+const joinClassroomByCodeFn = callFunction("joinClassroomByCode");
+const createOrganizationFn = callFunction("createOrganization");
+const createOrgInviteCodeFn = callFunction("createOrgInviteCode");
+const redeemOrgInviteCodeFn = callFunction("redeemOrgInviteCode");
+const setParentPinFn = callFunction("setParentPin");
+const verifyParentPinFn = callFunction("verifyParentPin");
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null); // { uid, displayName, role, parentPin }
+  const [user, setUser] = useState(null); // { uid, displayName, role, parentPinSet, classroomIds, orgId }
   const [loading, setLoading] = useState(true);
   const [parentModeUnlocked, setParentModeUnlocked] = useState(
     () => sessionStorage.getItem(PARENT_MODE_SESSION_KEY) === "true"
@@ -25,8 +49,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!isFirebaseConfigured) {
-      // Demo mode: no Firebase project connected yet. Let the rest of the
-      // app be built and clicked through without real auth.
+      // Demo mode: no Firebase project connected yet. Lets the rest of the
+      // app be built and clicked through without a real backend.
       setLoading(false);
       return;
     }
@@ -42,9 +66,10 @@ export function AuthProvider({ children }) {
       setUser({
         uid: firebaseUser.uid,
         displayName: profile.displayName || firebaseUser.email,
-        role: profile.role || "student", // "student" | "teacher"
+        role: profile.role || "student", // "student" | "teacher" | "school_admin"
         parentPinSet: Boolean(profile.parentPinHash),
-        classroomId: profile.classroomId || "demo-classroom",
+        classroomIds: profile.classroomIds || [],
+        orgId: profile.orgId || null,
       });
       setLoading(false);
     });
@@ -55,18 +80,48 @@ export function AuthProvider({ children }) {
   async function login(email, password) {
     if (!isFirebaseConfigured) {
       // Demo login so scenes/navigation can be built and tested before
-      // Firebase keys exist.
-      const role = email.includes("teacher") ? "teacher" : "student";
+      // Firebase keys exist. Role guessed from the email for convenience.
+      const role = email.includes("school")
+        ? "school_admin"
+        : email.includes("teacher")
+        ? "teacher"
+        : "student";
       setUser({
         uid: "demo-user",
         displayName: email.split("@")[0] || "Student",
         role,
         parentPinSet: true,
-        classroomId: "demo-classroom",
+        classroomIds: ["demo-classroom"],
+        orgId: null,
       });
       return;
     }
     await signInWithEmailAndPassword(auth, email, password);
+  }
+
+  // role: "student" | "teacher" | "school_admin"
+  async function signUp({ email, password, displayName, role }) {
+    if (!isFirebaseConfigured) {
+      setUser({
+        uid: "demo-user",
+        displayName: displayName || email.split("@")[0],
+        role,
+        parentPinSet: false,
+        classroomIds: role === "student" ? ["demo-classroom"] : [],
+        orgId: null,
+      });
+      return;
+    }
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
+    const profile = {
+      role,
+      displayName: displayName || email.split("@")[0],
+      email,
+      createdAt: serverTimestamp(),
+    };
+    if (role === "student") profile.classroomIds = [];
+    await setDoc(doc(db, "users", credential.user.uid), profile);
+    // onAuthStateChanged above picks up the new profile automatically.
   }
 
   async function logout() {
@@ -74,16 +129,6 @@ export function AuthProvider({ children }) {
     setParentModeUnlocked(false);
     if (isFirebaseConfigured) await signOut(auth);
     else setUser(null);
-  }
-
-  // Sets or updates the PIN a parent will use to unlock Parent View.
-  // Stored as a hash server-side in the real implementation; kept simple
-  // here since PIN hashing needs a backend call (Cloud Function) to be
-  // done safely.
-  async function setParentPin(pin) {
-    if (!isFirebaseConfigured || !user) return;
-    await updateDoc(doc(db, "users", user.uid), { parentPinHash: pin });
-    setUser((u) => ({ ...u, parentPinSet: true }));
   }
 
   function unlockParentMode() {
@@ -96,17 +141,61 @@ export function AuthProvider({ children }) {
     setParentModeUnlocked(false);
   }
 
+  async function setParentPin(pin) {
+    if (!isFirebaseConfigured) {
+      setUser((u) => ({ ...u, parentPinSet: true }));
+      return;
+    }
+    await setParentPinFn({ pin });
+    setUser((u) => ({ ...u, parentPinSet: true }));
+  }
+
+  async function verifyParentPin(pin) {
+    if (!isFirebaseConfigured) return true; // demo mode: any PIN works
+    const { valid } = await verifyParentPinFn({ pin });
+    return valid;
+  }
+
+  // Cloud Functions write profile fields (orgId, classroomIds,
+  // parentPinHash) via the Admin SDK, which doesn't trigger
+  // onAuthStateChanged. Call this after such a function succeeds so the
+  // cached user object reflects the change without a full re-login.
+  async function refreshUserProfile() {
+    if (!isFirebaseConfigured || !auth.currentUser) return;
+    const snap = await getDoc(doc(db, "users", auth.currentUser.uid));
+    if (!snap.exists()) return;
+    const profile = snap.data();
+    setUser((u) => ({
+      ...u,
+      displayName: profile.displayName || u.displayName,
+      parentPinSet: Boolean(profile.parentPinHash),
+      classroomIds: profile.classroomIds || [],
+      orgId: profile.orgId || null,
+    }));
+  }
+
   const value = useMemo(
     () => ({
       user,
       loading,
       isFirebaseConfigured,
       login,
+      signUp,
       logout,
-      setParentPin,
       parentModeUnlocked,
       unlockParentMode,
       exitParentMode,
+      setParentPin,
+      verifyParentPin,
+      refreshUserProfile,
+      // Classroom/org management - thin wrappers around the Cloud
+      // Functions that do the actual atomic, server-validated writes.
+      createClassroom: createClassroomFn,
+      regenerateClassCode: regenerateClassCodeFn,
+      joinClassroomByCode: joinClassroomByCodeFn,
+      createOrganization: createOrganizationFn,
+      createOrgInviteCode: createOrgInviteCodeFn,
+      redeemOrgInviteCode: redeemOrgInviteCodeFn,
     }),
     [user, loading, parentModeUnlocked]
   );

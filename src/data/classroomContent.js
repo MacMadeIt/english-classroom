@@ -21,6 +21,8 @@ export const wallOrder = ["front", "right", "back", "left"];
 export const hotspots = {
   front: [
     {
+      // TUNE ME: x/y (% position) and size (px diameter) should line up
+      // exactly with wherever the clock is drawn in front.png.
       id: "front-clock",
       x: 14,
       y: 20,

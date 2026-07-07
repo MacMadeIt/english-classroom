@@ -3,6 +3,7 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 import LoginScene from "./scenes/Login/LoginScene";
+import SignupScene from "./scenes/Signup/SignupScene";
 import ClassroomLayout from "./scenes/Classroom/ClassroomLayout";
 import WhiteboardScene from "./scenes/Classroom/WhiteboardScene";
 import LeftWallScene from "./scenes/Classroom/LeftWallScene";
@@ -11,6 +12,9 @@ import BackWallScene from "./scenes/Classroom/BackWallScene";
 import DeskScene from "./scenes/Classroom/DeskScene";
 import SettingsScene from "./scenes/Settings/SettingsScene";
 import ParentDashboardScene from "./scenes/ParentDashboard/ParentDashboardScene";
+import TeacherClassesScene from "./scenes/TeacherClasses/TeacherClassesScene";
+import JoinClassScene from "./scenes/JoinClass/JoinClassScene";
+import SchoolDashboardScene from "./scenes/SchoolDashboard/SchoolDashboardScene";
 
 export default function App() {
   return (
@@ -18,6 +22,7 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginScene />} />
+          <Route path="/signup" element={<SignupScene />} />
 
           <Route
             path="/classroom"
@@ -48,6 +53,33 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ParentDashboardScene />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/teacher/classes"
+            element={
+              <ProtectedRoute>
+                <TeacherClassesScene />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/join-class"
+            element={
+              <ProtectedRoute>
+                <JoinClassScene />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/school"
+            element={
+              <ProtectedRoute>
+                <SchoolDashboardScene />
               </ProtectedRoute>
             }
           />

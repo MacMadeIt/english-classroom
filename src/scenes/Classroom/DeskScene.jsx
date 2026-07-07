@@ -15,7 +15,6 @@ export default function DeskScene() {
           <Hotspot key={h.id} {...h} theme="light" onOpenActivity={openActivity} />
         ))}
       </div>
-
     </div>
   );
 }

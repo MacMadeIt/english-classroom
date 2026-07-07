@@ -14,15 +14,3 @@
 .side-wall-surface--back {
   background-image: url("/images/classroom/back.png");
 }
-
-.side-wall-surface__heading {
-  position: absolute;
-  top: var(--space-4);
-  left: 50%;
-  transform: translateX(-50%);
-  color: var(--color-chalk);
-  font-size: var(--fs-xl);
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  text-align: center;
-  padding: 0 var(--space-4);
-}

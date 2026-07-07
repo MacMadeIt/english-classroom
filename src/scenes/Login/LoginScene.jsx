@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import "./LoginScene.css";
 
@@ -36,7 +36,8 @@ export default function LoginScene() {
         {!isFirebaseConfigured && (
           <p className="login-card__demo-note">
             Demo mode — Firebase isn't connected yet, so any email/password
-            works. Include "teacher" in the email to sign in as a teacher.
+            works. Include "teacher" or "school" in the email to sign in as
+            that role.
           </p>
         )}
 
@@ -68,6 +69,10 @@ export default function LoginScene() {
             {submitting ? "Signing in…" : "Enter the classroom"}
           </button>
         </form>
+
+        <p className="login-card__signup-link">
+          New here? <Link to="/signup">Create an account</Link>
+        </p>
       </div>
     </div>
   );
