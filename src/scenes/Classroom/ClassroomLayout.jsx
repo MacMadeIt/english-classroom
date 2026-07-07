@@ -6,6 +6,7 @@ import Modal from "../../components/Modal";
 import { useAuth } from "../../context/AuthContext";
 import { wallOrder } from "../../data/classroomContent";
 import { COMPUTER_ACTIVITIES } from "../../components/ComputerHotspot";
+import MatchingPairsPlayer from "../../components/games/MatchingPairsPlayer";
 import "./Classroom.css";
 
 const ROUTE_BY_SCENE = {
@@ -145,11 +146,14 @@ export default function ClassroomLayout() {
 
       {activity && (
         <Modal title={activity.title} onClose={() => setActivity(null)}>
-          <p>{activity.description}</p>
-          {activity.kind === "game" && (
+          {activity.description && <p>{activity.description}</p>}
+          {activity.kind === "game" && activity.gameId && (
+            <MatchingPairsPlayer gameId={activity.gameId} />
+          )}
+          {activity.kind === "game" && !activity.gameId && (
             <p className="classroom-scene__placeholder-note">
-              Game content goes here — this is the slot where a teacher's
-              activity will render once the content editor is built.
+              No game has been attached to this yet — edit it in Edit Mode
+              to choose one from the game library.
             </p>
           )}
           {activity.kind === "computer" && (

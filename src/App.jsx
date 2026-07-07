@@ -15,6 +15,8 @@ import ParentDashboardScene from "./scenes/ParentDashboard/ParentDashboardScene"
 import TeacherClassesScene from "./scenes/TeacherClasses/TeacherClassesScene";
 import JoinClassScene from "./scenes/JoinClass/JoinClassScene";
 import SchoolDashboardScene from "./scenes/SchoolDashboard/SchoolDashboardScene";
+import GameLibraryScene from "./scenes/GameLibrary/GameLibraryScene";
+import GameBuilderScene from "./scenes/GameBuilder/GameBuilderScene";
 
 export default function App() {
   return (
@@ -80,6 +82,24 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <SchoolDashboardScene />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/teacher/games"
+            element={
+              <ProtectedRoute>
+                <GameLibraryScene />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/teacher/games/new"
+            element={
+              <ProtectedRoute>
+                <GameBuilderScene />
               </ProtectedRoute>
             }
           />

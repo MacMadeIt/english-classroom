@@ -125,19 +125,20 @@ above.
 
 ## Planned (deliberately deferred, not forgotten)
 
-- **Teacher game builder + shared library** — a Wordwall-style system:
-  teachers build games from templates (matching pairs, quizzes, etc.),
-  save them to a shared Firestore collection visible to every teacher on
-  the platform, and attach a chosen game to a hotspot instead of writing
-  one from scratch each time. This is the single biggest remaining piece
-  of the whole project — bigger than everything built so far — and
-  deserves its own dedicated build, starting with one template type
-  end-to-end (build → save → find in library → play) before adding more.
+- **More game templates** — Matching Pairs is built end-to-end (builder →
+  shared library → clone → attach to a hotspot → play). The content/template
+  split (`contentSets` hold reusable term/definition data, `games` wrap
+  them with a template type) means adding Quiz, Flashcards, etc. later
+  reuses the same content sets without re-entering data - each new
+  template just needs its own builder tweaks + player component.
 - **Live RSS feed on the back-wall computer** — the computer hotspot is
   static platform content for now (see `src/components/ComputerHotspot.jsx`).
   A real news/current-events feed needs a Cloud Function to fetch RSS
   server-side (browsers block cross-origin XML requests), so it's its
   own follow-up, not a quick add.
+- **Images in games** — content sets are text-only (term/definition)
+  right now; Wordwall-style image support would need Firebase Storage
+  wiring, not just a schema change.
 
 ## Before shipping (rough edges from the current build)
 
@@ -150,9 +151,13 @@ above.
 - **Student roster view** — a teacher can't yet see which students have
   joined a given class from inside the app (only via the Firestore
   console).
-- **Real game components** — most hotspots are "note" or "game" kind;
-  "game" still just shows a placeholder message until the game builder
-  above exists.
+- **Most hotspots are still "note" kind** — "game" hotspots need a game
+  attached from the library via Edit Mode, or they just show a prompt
+  to attach one.
 - **Hotspot placement is click-anywhere** — works, but the fancier
   drag-a-widget-from-a-sidebar toolbox experience hasn't been built yet;
   the add/edit form is functional but basic.
+- **No moderation on the shared game library** — any teacher's saved
+  game is immediately visible/usable by every other teacher, with no
+  reporting/flagging mechanism yet. Fine at small scale, worth revisiting
+  before wider rollout.

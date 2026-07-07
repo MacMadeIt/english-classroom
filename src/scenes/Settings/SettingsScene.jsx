@@ -141,6 +141,19 @@ export default function SettingsScene() {
           </section>
         )}
 
+        {user?.role === "teacher" && (
+          <section className="settings-section">
+            <h2>Game Library</h2>
+            <p>Build and browse Matching Pairs games shared by all teachers.</p>
+            <button
+              className="settings-section__link-button"
+              onClick={() => navigate("/teacher/games")}
+            >
+              Open game library →
+            </button>
+          </section>
+        )}
+
         {user?.role === "school_admin" && (
           <section className="settings-section">
             <h2>School</h2>

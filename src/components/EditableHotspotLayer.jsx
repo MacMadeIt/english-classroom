@@ -3,10 +3,11 @@ import { addDoc, collection, deleteDoc, doc, serverTimestamp, updateDoc } from "
 import { db } from "../firebase";
 import Hotspot from "./Hotspot";
 import ClockHotspot from "./ClockHotspot";
+import GamePickerModal from "./games/GamePickerModal";
 import { HOTSPOT_ICONS } from "../data/hotspotIcons";
 import "./EditableHotspotLayer.css";
 
-const EMPTY_FORM = { label: "", kind: "note", description: "", icon: null };
+const EMPTY_FORM = { label: "", kind: "note", description: "", icon: null, gameId: null, gameTitle: null };
 
 export default function EditableHotspotLayer({
   classroomId,
@@ -20,6 +21,7 @@ export default function EditableHotspotLayer({
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [gamePickerOpen, setGamePickerOpen] = useState(false);
 
   function handleSurfaceClick(e) {
     if (!editMode || !classroomId) return;
@@ -42,6 +44,8 @@ export default function EditableHotspotLayer({
       kind: h.activity?.kind || "note",
       description: h.activity?.description || "",
       icon: h.icon || null,
+      gameId: h.activity?.gameId || null,
+      gameTitle: h.activity?.gameTitle || null,
     });
     setError("");
   }
@@ -66,6 +70,9 @@ export default function EditableHotspotLayer({
         title: form.label.trim(),
         kind: form.kind,
         description: form.description.trim(),
+        ...(form.kind === "game" && form.gameId
+          ? { gameId: form.gameId, gameTitle: form.gameTitle }
+          : {}),
       },
     };
     try {
@@ -147,8 +154,26 @@ export default function EditableHotspotLayer({
             <option value="note">Note</option>
             <option value="game">Game</option>
           </select>
+
+          {form.kind === "game" && (
+            <div className="edit-hotspot-form__game">
+              {form.gameId ? (
+                <p className="edit-hotspot-form__game-attached">
+                  Attached: <strong>{form.gameTitle}</strong>
+                </p>
+              ) : (
+                <p className="edit-hotspot-form__game-attached edit-hotspot-form__game-attached--empty">
+                  No game attached yet
+                </p>
+              )}
+              <button type="button" onClick={() => setGamePickerOpen(true)}>
+                {form.gameId ? "Change game" : "Choose a game"}
+              </button>
+            </div>
+          )}
+
           <textarea
-            placeholder="What should students see when they tap this?"
+            placeholder="Optional note for students (shown above the game)"
             value={form.description}
             onChange={(e) => updateForm({ description: e.target.value })}
             rows={2}
@@ -197,6 +222,16 @@ export default function EditableHotspotLayer({
             </button>
           </div>
         </form>
+      )}
+
+      {gamePickerOpen && (
+        <GamePickerModal
+          onClose={() => setGamePickerOpen(false)}
+          onSelect={(game) => {
+            updateForm({ gameId: game.id, gameTitle: game.title });
+            setGamePickerOpen(false);
+          }}
+        />
       )}
     </div>
   );

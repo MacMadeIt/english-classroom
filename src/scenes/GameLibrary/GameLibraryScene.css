@@ -1,0 +1,153 @@
+.game-library-scene {
+  min-height: 100dvh;
+  background: var(--color-chalkboard);
+  padding: var(--space-4);
+  display: flex;
+  justify-content: center;
+}
+
+.game-library-card {
+  background: var(--color-paper);
+  border-radius: var(--radius-lg);
+  border: 4px solid var(--color-wood);
+  padding: var(--space-4);
+  width: min(680px, 100%);
+  height: fit-content;
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.game-library-card__back {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-marker-blue-dark);
+  text-decoration: none;
+  margin-bottom: var(--space-3);
+}
+
+.game-library-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.game-library-card__header h1 {
+  font-size: var(--fs-xl);
+  color: var(--color-wood-dark);
+}
+
+.game-library-card__new {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.game-library-card__new:hover {
+  background: var(--color-marker-blue-dark);
+}
+
+.game-library-card__sub {
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+  margin-top: var(--space-2);
+  max-width: 55ch;
+}
+
+.game-library-card__demo-note {
+  margin-top: var(--space-2);
+  font-size: var(--fs-xs);
+  font-family: var(--font-mono);
+  background: var(--color-chalk);
+  border: 1px dashed var(--color-wood-light);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  color: var(--color-ink-soft);
+}
+
+.game-library-card__search {
+  margin-top: var(--space-4);
+  width: 100%;
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-paper-shadow);
+  padding: 0 var(--space-3);
+  font-size: var(--fs-md);
+}
+
+.game-library-card__error {
+  color: var(--color-marker-red);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  margin-top: var(--space-2);
+}
+
+.game-library-card__empty {
+  margin-top: var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+}
+
+.game-library-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-4) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.game-library-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--color-chalk);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.game-library-list__title {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.game-library-list__meta {
+  font-size: var(--fs-xs);
+  color: var(--color-ink-soft);
+  margin-top: 2px;
+}
+
+.game-library-list__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.game-library-list__actions button {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-wood);
+  background: transparent;
+  color: var(--color-wood-dark);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.game-library-list__actions button:hover {
+  background: var(--color-wood);
+  color: var(--color-chalk);
+}
+
+.game-library-list__actions button:disabled {
+  opacity: 0.5;
+}

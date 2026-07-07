@@ -82,5 +82,27 @@ service cloud.firestore {
     match /orgInviteCodes/{code} {
       allow read, write: if false; // Cloud Functions only
     }
+
+    // Shared game library: any teacher can create a content set / game;
+    // every signed-in user can read (teachers browsing the library,
+    // students playing a game attached to a hotspot in their class).
+    // Only the creator can edit/delete their own. "Copy & edit" creates a
+    // brand new document owned by the copier rather than modifying the
+    // original, so this stays simple - no need for a Cloud Function here.
+    match /contentSets/{setId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+                    && userDoc(request.auth.uid).role == "teacher"
+                    && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+    }
+
+    match /games/{gameId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+                    && userDoc(request.auth.uid).role == "teacher"
+                    && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+    }
   }
 }

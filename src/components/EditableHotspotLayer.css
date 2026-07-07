@@ -73,6 +73,40 @@
   resize: vertical;
 }
 
+.edit-hotspot-form__game {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: var(--color-chalk);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.edit-hotspot-form__game-attached {
+  font-size: var(--fs-xs);
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.edit-hotspot-form__game-attached--empty {
+  color: var(--color-ink-soft);
+  font-style: italic;
+}
+
+.edit-hotspot-form__game button {
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
 .edit-hotspot-form__icons {
   display: grid;
   grid-template-columns: repeat(6, 1fr);

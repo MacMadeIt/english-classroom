@@ -1,0 +1,61 @@
+.game-picker__search {
+  width: 100%;
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-paper-shadow);
+  padding: 0 var(--space-3);
+  font-size: var(--fs-md);
+  margin-bottom: var(--space-3);
+}
+
+.game-picker__empty {
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+}
+
+.game-picker__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.game-picker__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: var(--color-chalk);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+.game-picker__title {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  color: var(--color-ink);
+}
+
+.game-picker__meta {
+  font-size: var(--fs-xs);
+  color: var(--color-ink-soft);
+}
+
+.game-picker__item button {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.game-picker__item button:hover {
+  background: var(--color-marker-blue-dark);
+}
