@@ -73,6 +73,73 @@
   font-weight: 400;
 }
 
+.game-builder-visibility {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--color-chalk);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.game-builder-visibility__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: 400;
+  font-size: var(--fs-sm);
+}
+
+.game-builder-visibility__options label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.game-builder-card__bulk-toggle {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--color-marker-blue-dark);
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  padding: 0;
+  text-decoration: underline;
+}
+
+.game-builder-bulk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--color-chalk);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.game-builder-bulk textarea {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-paper-shadow);
+  padding: var(--space-2);
+  resize: vertical;
+}
+
+.game-builder-bulk button {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+  font-weight: 700;
+  font-size: var(--fs-xs);
+}
+
 .game-builder-rows {
   margin-top: var(--space-2);
   display: flex;

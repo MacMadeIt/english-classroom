@@ -21,6 +21,7 @@ export default function Hotspot({
   theme,
   onOpenActivity,
   onEditRequest,
+  onDragPointerDown,
 }) {
   const [burst, setBurst] = useState(false);
   const navigate = useNavigate();
@@ -39,9 +40,10 @@ export default function Hotspot({
 
   return (
     <button
-      className={`hotspot tap-target${theme === "light" ? " hotspot--on-light" : ""}${burst ? " hotspot--burst" : ""}`}
+      className={`hotspot tap-target${theme === "light" ? " hotspot--on-light" : ""}${burst ? " hotspot--burst" : ""}${onDragPointerDown ? " hotspot--draggable" : ""}`}
       style={{ left: `${x}%`, top: `${y}%` }}
       onClick={handleActivate}
+      onPointerDown={onDragPointerDown}
       aria-label={label}
     >
       <span className="hotspot__ring" aria-hidden="true">

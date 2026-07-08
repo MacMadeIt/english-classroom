@@ -64,13 +64,58 @@
 }
 
 .settings-section__link-button {
-  margin-top: var(--space-3);
-  background: none;
-  border: none;
+  display: block;
+  width: fit-content;
+  margin-top: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-marker-blue);
+  background: var(--color-paper);
   color: var(--color-marker-blue-dark);
   font-weight: 700;
   font-size: var(--fs-sm);
-  padding: 0;
+}
+
+.settings-section__link-button:hover {
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+}
+
+.settings-section--preview {
+  background: var(--color-chalk);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  border: 1px dashed var(--color-wood-light);
+}
+
+.settings-section__preview-options {
+  margin-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.settings-section__preview-options button {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  border: 2px solid var(--color-wood);
+  background: var(--color-paper);
+  color: var(--color-wood-dark);
+  font-weight: 700;
+  font-size: var(--fs-xs);
+}
+
+.settings-section__preview-options button:hover {
+  background: var(--color-wood-light);
+  color: var(--color-chalk);
+}
+
+.settings-section__preview-btn--active {
+  background: var(--color-marker-blue) !important;
+  border-color: var(--color-marker-blue) !important;
+  color: var(--color-chalk) !important;
 }
 
 .settings-section__danger {

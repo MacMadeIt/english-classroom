@@ -14,3 +14,23 @@
 .side-wall-surface--back {
   background-image: url("/images/classroom/back.png");
 }
+
+.static-hotspot-toggle {
+  position: absolute;
+  bottom: var(--space-3);
+  left: var(--space-3);
+  background: rgba(24, 41, 34, 0.85);
+  color: var(--color-chalk);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  z-index: 12;
+}
+
+.static-hotspot-toggle label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}

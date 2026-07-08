@@ -142,12 +142,103 @@ above.
 
 ## Planned (deliberately deferred, not forgotten)
 
-- **More game templates** — Matching Pairs is built end-to-end (builder →
-  shared library → clone → attach to a hotspot → play). The content/template
-  split (`contentSets` hold reusable term/definition data, `games` wrap
-  them with a template type) means adding Quiz, Flashcards, etc. later
-  reuses the same content sets without re-entering data - each new
-  template just needs its own builder tweaks + player component.
+- **Preview Mode** — a site-admin-only "view as" toggle
+  (`src/context/AuthContext.jsx`: `previewRole`/`effectiveRole`/
+  `effectiveIsSiteAdmin`) so testing doesn't require juggling multiple
+  accounts. Purely a client-side UI convenience - it never changes the
+  account's real role/permissions in Firestore, and site-admin
+  superpowers (see-any-school) are suspended while previewing so the
+  preview is an honest picture of that role's real experience. Toggle
+  lives in Settings; a badge with a quick exit button follows you
+  everywhere (top bar + Management sidebar) so you can't get stuck in it.
+  Note: preview mode never bypasses real server-side permission checks
+  (e.g. `createOrganization` still checks the account's real role) - see
+  the next item for how that's handled instead.
+
+- **Site admin can create a school directly** — `createOrganization` now
+  also accepts a site-admin account regardless of its stored role (not
+  just `school_admin`), and auto-verifies the school immediately when a
+  site admin creates it (skips the pending-review queue, since they're
+  the one who'd approve it anyway). Reachable from Settings → Management
+  portal → "Create a school (site-admin)". This solves needing a school
+  to test against without a second account - but is also just a
+  legitimate standing capability (onboarding a school vetted through
+  another channel), not only a testing workaround.
+
+- **`site_admin` as a real stored role** — previously the platform owner's
+  account had `role: "teacher"` plus `isSiteAdmin: true`; now `role` can be
+  `"site_admin"` too (still never a signup option - console-only, same as
+  before), giving a clean default landing (Settings, not the classroom)
+  instead of inheriting teacher-shaped UI by default. Since this changes
+  what role value that account has, several Cloud Functions/rules were
+  widened so a site admin keeps full teacher-equivalent powers regardless
+  of stored role: `createClassroom`, `regenerateClassCode`,
+  `createOrgInviteCode`, and hotspot/board-item writes. To switch your own
+  account: Firestore console → your user doc → change `role` from
+  `"teacher"` to `"site_admin"` (keep `isSiteAdmin: true`).
+- **Static/global hotspots (like the Computer) are now repositionable** —
+  by a site admin only, in Edit Mode, drag same as any other hotspot; the
+  new position applies to every classroom at once
+  (`staticHotspots/{id}` in Firestore, `useStaticHotspotPosition`). Each
+  classroom's own teacher can independently show/hide it for their room
+  via a checkbox in Edit Mode (`classrooms/{id}.hiddenStaticHotspots`).
+- **Management portal: School Info is now a proper in-portal tab**
+  (`/management/school-info`) instead of bouncing out to the
+  classroom-styled `/school` settings page.
+- **Teacher "Class Info" placeholder** — a button per class in My Classes
+  reusing the parent dashboard's stat-card layout, reserving the spot in
+  the UI for real performance data later.
+
+- **Confirmed permission model** (locked in, not all built yet):
+
+  | Capability | Student | Parent (toggle) | Teacher | School Admin | Site Admin |
+  |---|---|---|---|---|---|
+  | Join a class via code | ✅ | — | — | — | — |
+  | Play classroom content | ✅ own classes | View child's classroom (read-only) | — | — | ✅ preview as student |
+  | Build classes/hotspots/games | — | — | ✅ own classes only | — | ✅ (view-as-teacher) |
+  | See own class roster | — | — | ✅ own classes only | — | ✅ |
+  | See *other* teachers' classes/students | — | — | ❌ never | ✅ their school only | ✅ any school |
+  | Manage Teachers/Students/Classes rosters | — | — | ❌ | ✅ their school only | ✅ any school |
+  | Invite + approve teachers joining school | — | — | (requests to join) | ✅ | ✅ |
+  | Approve/reject school applications | — | — | — | ❌ | ✅ only |
+  | View student performance | — | ✅ own child only | ✅ own students only | ✅ their school | ✅ any |
+
+  Teacher join is now request/approval based (`orgJoinRequests` collection,
+  `reviewJoinRequest` Cloud Function) rather than instant linking - a
+  teacher's account/classes/students all keep working normally while a
+  request is pending; only the org link itself waits on approval.
+  Deliberately **not** giving teachers access to `/management` routes at
+  all (even filtered to their own data) - keeps the permission boundary
+  simple and airtight. Teacher-facing "manage my own class" features
+  should extend **My Classes** instead, not the Management portal.
+
+- **Explicitly deferred, needs its own design pass:**
+  - **Student performance tracking** - no scores/completion history/progress
+    data exists anywhere yet. Every "view student performance" item (parent,
+    teacher, admin) depends on this. When it's designed, keep the data
+    model additive (e.g. a new subcollection under `classrooms` or `users`)
+    rather than reshaping anything that exists today.
+  - **School-issued login accounts** (`name@school.mac`-style) - technically
+    straightforward (Firebase Auth only needs a syntactically valid email,
+    never checks deliverability), but needs answers on: how a
+    parent/student gets their first password, whether schools bulk-create
+    these, and how in-app messaging (not real email) actually threads
+    through it.
+  - **Notice Board, Messenger, Medical Sheets, Contact Lists, QR
+    sign-in/attendance, Calendar/scheduling** (with per-relationship privacy
+    on the calendar - a request visible only between the school and the
+    specific requestor) - each is roughly its own "Game Builder"-sized
+    project, not a quick add.
+
+- **More game templates** — Matching Pairs and Jeopardy are both built
+  end-to-end now (builder → shared library → clone → attach to a hotspot
+  → play). Jeopardy has its own content shape (`categories` of
+  point-valued clues) rather than reusing the term/definition shape,
+  since its structure is genuinely different - `src/components/games/GamePlayer.jsx`
+  resolves a game's `templateType` and picks the right player, so
+  hotspots/library code never need to know which template a `gameId`
+  points to. Quiz and Flashcards remain natural next additions since
+  they *can* reuse the term/definition content shape.
 - **Live RSS feed on the back-wall computer** — the computer hotspot is
   static platform content for now (see `src/components/ComputerHotspot.jsx`).
   A real news/current-events feed needs a Cloud Function to fetch RSS

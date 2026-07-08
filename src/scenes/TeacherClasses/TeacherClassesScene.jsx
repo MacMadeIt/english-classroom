@@ -25,6 +25,7 @@ export default function TeacherClassesScene() {
   const [inviteCode, setInviteCode] = useState("");
   const [linking, setLinking] = useState(false);
   const [linkMessage, setLinkMessage] = useState("");
+  const [pendingRequest, setPendingRequest] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +42,22 @@ export default function TeacherClassesScene() {
       setLoading(false);
     }
 
+    async function loadPendingRequest() {
+      if (!isFirebaseConfigured || !user || user.orgId) return;
+      const q = query(
+        collection(db, "orgJoinRequests"),
+        where("teacherUid", "==", user.uid),
+        where("status", "==", "pending")
+      );
+      const snap = await getDocs(q);
+      if (cancelled) return;
+      if (!snap.empty) {
+        setPendingRequest({ id: snap.docs[0].id, ...snap.docs[0].data() });
+      }
+    }
+
     load();
+    loadPendingRequest();
     return () => {
       cancelled = true;
     };
@@ -89,9 +105,14 @@ export default function TeacherClassesScene() {
     setError("");
     setLinkMessage("");
     try {
-      const { orgName } = await redeemOrgInviteCode({ code: inviteCode });
-      await refreshUserProfile();
-      setLinkMessage(`Linked to ${orgName}.`);
+      const { orgName, status } = await redeemOrgInviteCode({ code: inviteCode });
+      if (status === "already-linked") {
+        await refreshUserProfile();
+        setLinkMessage(`Already linked to ${orgName}.`);
+      } else {
+        setPendingRequest({ orgName, status: "pending" });
+        setLinkMessage(`Request sent to ${orgName} - waiting for their approval.`);
+      }
       setInviteCode("");
     } catch (err) {
       setError(err.message || "Couldn't find that invite code.");
@@ -164,6 +185,12 @@ export default function TeacherClassesScene() {
                   >
                     View / edit →
                   </button>
+                  <button
+                    className="teacher-classes-list__view"
+                    onClick={() => navigate(`/teacher/classes/${c.id}/info`)}
+                  >
+                    Class info →
+                  </button>
                 </div>
               </li>
             ))}
@@ -178,6 +205,15 @@ export default function TeacherClassesScene() {
 
         {user?.orgId ? (
           <p className="teacher-classes-card__linked">Linked to your school ✓</p>
+        ) : pendingRequest ? (
+          <div className="teacher-classes-card__pending">
+            <h2>School request pending</h2>
+            <p>
+              Your request to join {pendingRequest.orgName || "that school"} is
+              waiting for approval. Your classes still work normally in the
+              meantime — this only affects joining the school itself.
+            </p>
+          </div>
         ) : (
           <form className="teacher-classes-card__link-school" onSubmit={handleLinkSchool}>
             <h2>Have a school invite code?</h2>
@@ -189,7 +225,7 @@ export default function TeacherClassesScene() {
                 onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
               />
               <button type="submit" disabled={linking || !inviteCode.trim()}>
-                {linking ? "Linking…" : "Link school"}
+                {linking ? "Sending…" : "Request to join"}
               </button>
             </div>
             {linkMessage && <p className="teacher-classes-card__success">{linkMessage}</p>}

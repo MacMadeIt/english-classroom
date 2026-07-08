@@ -13,10 +13,19 @@ import DeskScene from "./scenes/Classroom/DeskScene";
 import SettingsScene from "./scenes/Settings/SettingsScene";
 import ParentDashboardScene from "./scenes/ParentDashboard/ParentDashboardScene";
 import TeacherClassesScene from "./scenes/TeacherClasses/TeacherClassesScene";
+import ClassInfoScene from "./scenes/TeacherClasses/ClassInfoScene";
 import JoinClassScene from "./scenes/JoinClass/JoinClassScene";
 import SchoolDashboardScene from "./scenes/SchoolDashboard/SchoolDashboardScene";
 import GameLibraryScene from "./scenes/GameLibrary/GameLibraryScene";
 import GameBuilderScene from "./scenes/GameBuilder/GameBuilderScene";
+import JeopardyBuilderScene from "./scenes/GameBuilder/JeopardyBuilderScene";
+import ManagementLayout from "./scenes/Management/ManagementLayout";
+import ManagementOverviewScene from "./scenes/Management/ManagementOverviewScene";
+import ManagementTeachersScene from "./scenes/Management/ManagementTeachersScene";
+import ManagementClassesScene from "./scenes/Management/ManagementClassesScene";
+import ManagementStudentsScene from "./scenes/Management/ManagementStudentsScene";
+import ManagementReviewScene from "./scenes/Management/ManagementReviewScene";
+import ManagementSchoolInfoScene from "./scenes/Management/ManagementSchoolInfoScene";
 
 export default function App() {
   return (
@@ -69,6 +78,15 @@ export default function App() {
           />
 
           <Route
+            path="/teacher/classes/:classroomId/info"
+            element={
+              <ProtectedRoute>
+                <ClassInfoScene />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/join-class"
             element={
               <ProtectedRoute>
@@ -103,6 +121,31 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route
+            path="/teacher/games/new/jeopardy"
+            element={
+              <ProtectedRoute>
+                <JeopardyBuilderScene />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/management"
+            element={
+              <ProtectedRoute>
+                <ManagementLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<ManagementOverviewScene />} />
+            <Route path="teachers" element={<ManagementTeachersScene />} />
+            <Route path="classes" element={<ManagementClassesScene />} />
+            <Route path="students" element={<ManagementStudentsScene />} />
+            <Route path="review" element={<ManagementReviewScene />} />
+            <Route path="school-info" element={<ManagementSchoolInfoScene />} />
+          </Route>
 
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>

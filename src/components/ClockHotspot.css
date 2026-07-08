@@ -13,6 +13,14 @@
   place-items: center;
 }
 
+.clock-hotspot-hit--draggable {
+  cursor: grab;
+}
+
+.clock-hotspot-hit--draggable:active {
+  cursor: grabbing;
+}
+
 /* Subtle discovery ring - only visible thing in idle state, since the
    real clock is already drawn into the wall image right here. */
 .clock-hotspot__ring {

@@ -32,6 +32,14 @@
   color: var(--color-marker-black);
 }
 
+.hotspot--draggable {
+  cursor: grab;
+}
+
+.hotspot--draggable:active {
+  cursor: grabbing;
+}
+
 /* Light variant: used on bright backgrounds (e.g. the whiteboard) where
    the default light-colored dashed ring wouldn't show up. */
 .hotspot--on-light .hotspot__ring {

@@ -4,8 +4,13 @@ rules_version = '2';
 //   student      - reads classrooms/hotspots they've joined; writes nothing
 //                   except their own profile fields (see below)
 //   teacher      - full read/write on hotspots ONLY within classrooms they own
-//   school_admin - reads orgs/classrooms under their org (management view);
-//                   doesn't touch hotspot content directly
+//   school_admin - READS (not writes) any user/classroom sharing their own
+//                   orgId - powers the Management portal roster views.
+//                   Doesn't touch classroom content directly.
+//   site admin   - an isSiteAdmin:true flag (set manually via console, not
+//                   a role) bypasses the org match entirely, so a single
+//                   account (the platform owner) can view any school's
+//                   Management portal, not just one.
 //
 // classrooms and the classCodes/orgInviteCodes lookup collections are only
 // ever written by Cloud Functions (using the Admin SDK, which bypasses these
@@ -25,8 +30,27 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(uid)).data;
     }
 
+    function isSiteAdmin() {
+      return isSignedIn() && userDoc(request.auth.uid).get("isSiteAdmin", false) == true;
+    }
+
+    // A school_admin can read (not write) any user/classroom that shares
+    // their own orgId - this powers the Management portal's rosters. The
+    // site-admin flag bypasses the org match entirely (can view any
+    // school), matching "only me and school admins see this".
+    function canManageOrg(targetOrgId) {
+      return isSignedIn() && targetOrgId != null && (
+        isSiteAdmin() ||
+        (userDoc(request.auth.uid).role == "school_admin" &&
+         userDoc(request.auth.uid).get("orgId", null) == targetOrgId)
+      );
+    }
+
     match /users/{userId} {
-      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow read: if isSignedIn() && (
+        request.auth.uid == userId ||
+        canManageOrg(resource.data.get("orgId", null))
+      );
 
       allow create: if isSignedIn() && request.auth.uid == userId
                     && request.resource.data.role in ["student", "teacher", "school_admin"];
@@ -48,15 +72,37 @@ service cloud.firestore {
 
     match /organizations/{orgId} {
       allow read: if isSignedIn();
-      allow write: if false; // Cloud Functions only (createOrganization sets the creator's orgId atomically too)
+      // A site admin can approve/reject applications (flip
+      // verificationStatus) directly - no need for a dedicated Cloud
+      // Function for a simple single-document status change by a
+      // trusted, manually-granted account.
+      allow update: if isSiteAdmin();
+      allow create, delete: if false; // Cloud Functions only (createOrganization sets the creator's orgId atomically too)
     }
 
     match /classrooms/{classroomId} {
       allow read: if isSignedIn() && (
         resource.data.teacherId == request.auth.uid ||
-        classroomId in userDoc(request.auth.uid).get("classroomIds", [])
+        classroomId in userDoc(request.auth.uid).get("classroomIds", []) ||
+        canManageOrg(resource.data.get("orgId", null))
       );
-      allow write: if false; // Cloud Functions only
+      // Cloud Functions own classroom writes generally, EXCEPT this one
+      // narrow case: the owning teacher (or site admin) can toggle which
+      // static/global hotspots (like the Computer) are hidden in their
+      // own classroom - a single-field flip, not worth a whole function.
+      allow update: if isSignedIn()
+                    && (resource.data.teacherId == request.auth.uid || isSiteAdmin())
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["hiddenStaticHotspots"]);
+      allow create, delete: if false; // Cloud Functions only
+    }
+
+    // Global positions for static/decorative hotspots that ship with the
+    // app (like the back-wall Computer) - same one-doc-per-scene pattern
+    // as sceneZones, and same reasoning: shared by every classroom, only
+    // a site admin repositions them.
+    match /staticHotspots/{hotspotId} {
+      allow read: if isSignedIn();
+      allow write: if isSiteAdmin();
     }
 
     match /classrooms/{classroomId}/hotspots/{hotspotId} {
@@ -71,8 +117,9 @@ service cloud.firestore {
 
       // Teachers manage hotspots directly from the client (this is normal,
       // frequent read/write - no need to route it through a Cloud
-      // Function), but ONLY within a classroom they own.
-      allow write: if isSignedIn() && classroomDoc().teacherId == request.auth.uid;
+      // Function), but ONLY within a classroom they own. A site admin can
+      // too, for support/testing purposes.
+      allow write: if isSignedIn() && (classroomDoc().teacherId == request.auth.uid || isSiteAdmin());
     }
 
     match /classCodes/{code} {
@@ -81,6 +128,19 @@ service cloud.firestore {
 
     match /orgInviteCodes/{code} {
       allow read, write: if false; // Cloud Functions only
+    }
+
+    // A teacher's request to join a school - visible to the teacher who
+    // made it and to whoever can manage that org (school_admin/site
+    // admin). Approve/reject happens through reviewJoinRequest (Cloud
+    // Function) since it also needs to update the teacher's own profile
+    // atomically alongside the request status.
+    match /orgJoinRequests/{requestId} {
+      allow read: if isSignedIn() && (
+        resource.data.teacherUid == request.auth.uid ||
+        canManageOrg(resource.data.orgId)
+      );
+      allow write: if false; // Cloud Functions only
     }
 
     // Shared game library: any teacher can create a content set / game;
@@ -114,7 +174,7 @@ service cloud.firestore {
     // manually via the Firebase console) can redraw these.
     match /sceneZones/{scene} {
       allow read: if isSignedIn();
-      allow write: if isSignedIn() && userDoc(request.auth.uid).get("isSiteAdmin", false) == true;
+      allow write: if isSiteAdmin();
     }
 
     match /classrooms/{classroomId}/boardItems/{itemId} {
@@ -126,7 +186,7 @@ service cloud.firestore {
         classroomDoc().teacherId == request.auth.uid ||
         classroomId in userDoc(request.auth.uid).get("classroomIds", [])
       );
-      allow write: if isSignedIn() && classroomDoc().teacherId == request.auth.uid;
+      allow write: if isSignedIn() && (classroomDoc().teacherId == request.auth.uid || isSiteAdmin());
     }
   }
 }

@@ -39,6 +39,12 @@
   color: var(--color-wood-dark);
 }
 
+.game-library-card__new-group {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
 .game-library-card__new {
   min-height: var(--tap-min);
   padding: 0 var(--space-3);
@@ -70,6 +76,76 @@
   border-radius: var(--radius-sm);
   padding: var(--space-2);
   color: var(--color-ink-soft);
+}
+
+.game-library-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: var(--space-3);
+  background: var(--color-paper-shadow);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  width: fit-content;
+}
+
+.game-library-tabs button {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+}
+
+.game-library-tabs__btn--active {
+  background: var(--color-paper) !important;
+  color: var(--color-marker-blue-dark) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.game-library-list__badge {
+  display: inline-block;
+  margin-left: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  padding: 1px 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.game-library-list__badge--public {
+  background: var(--color-marker-green);
+  color: var(--color-chalk);
+}
+
+.game-library-list__badge--private {
+  background: var(--color-paper-shadow);
+  color: var(--color-ink-soft);
+}
+
+.game-library-list__badge--template {
+  background: var(--color-wood-light);
+  color: var(--color-chalk);
+}
+
+.game-library-list__danger {
+  border-color: var(--color-marker-red) !important;
+  color: var(--color-marker-red) !important;
+}
+
+.game-library-list__danger:hover {
+  background: var(--color-marker-red) !important;
+  color: var(--color-paper) !important;
+}
+
+.game-library-list__confirm {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--color-marker-red);
+  white-space: nowrap;
 }
 
 .game-library-card__search {

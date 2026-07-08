@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import "./TopBar.css";
 
 export default function TopBar({ rightExtra }) {
-  const { user, parentModeUnlocked } = useAuth();
+  const { user, parentModeUnlocked, isPreviewing, previewRole, exitPreview } = useAuth();
 
   return (
     <header className="top-bar">
@@ -11,6 +11,14 @@ export default function TopBar({ rightExtra }) {
         <span className="top-bar__name">{user?.displayName}</span>
         {parentModeUnlocked && (
           <span className="top-bar__badge">Parent View</span>
+        )}
+        {isPreviewing && (
+          <span className="top-bar__badge top-bar__badge--preview">
+            Previewing: {previewRole}
+            <button onClick={exitPreview} aria-label="Exit preview">
+              ×
+            </button>
+          </span>
         )}
       </div>
       <div className="top-bar__right">

@@ -40,6 +40,19 @@
   color: var(--color-ink);
 }
 
+.game-picker__badge {
+  display: inline-block;
+  margin-left: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-wood-light);
+  color: var(--color-chalk);
+  vertical-align: middle;
+}
+
 .game-picker__meta {
   font-size: var(--fs-xs);
   color: var(--color-ink-soft);

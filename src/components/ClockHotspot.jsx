@@ -23,7 +23,7 @@ const WIND_MS = 700;
 const FLY_MS = 650;
 const HIDDEN_MS = 2200;
 
-export default function ClockHotspot({ x, y, size = 64, label, activity, onOpenActivity }) {
+export default function ClockHotspot({ x, y, size = 64, label, activity, onOpenActivity, onDragPointerDown, consumeJustDragged }) {
   const [phase, setPhase] = useState(PHASE.IDLE);
   const timers = useRef([]);
 
@@ -32,6 +32,7 @@ export default function ClockHotspot({ x, y, size = 64, label, activity, onOpenA
   const isAnimating = phase === PHASE.WINDING || phase === PHASE.FLYING;
 
   function handleClick() {
+    if (consumeJustDragged?.()) return;
     if (phase !== PHASE.IDLE) return;
 
     const prefersReducedMotion = window.matchMedia(
@@ -57,9 +58,10 @@ export default function ClockHotspot({ x, y, size = 64, label, activity, onOpenA
   return (
     <div className="clock-hotspot-wrap" style={{ left: `${x}%`, top: `${y}%` }}>
       <button
-        className="clock-hotspot-hit tap-target"
+        className={`clock-hotspot-hit tap-target${onDragPointerDown ? " clock-hotspot-hit--draggable" : ""}`}
         style={{ width: size, height: size }}
         onClick={handleClick}
+        onPointerDown={onDragPointerDown}
         aria-label={label}
       >
         {phase === PHASE.IDLE && <span className="clock-hotspot__ring" aria-hidden="true" />}

@@ -1,0 +1,118 @@
+.jeopardy-player__status {
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+  text-align: center;
+  padding: var(--space-3) 0;
+}
+
+.jeopardy-player__status--error {
+  color: var(--color-marker-red);
+  font-weight: 700;
+}
+
+.jeopardy-player__complete {
+  text-align: center;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-marker-green);
+  padding: var(--space-4) 0;
+}
+
+.jeopardy-player__board {
+  display: grid;
+  gap: 6px;
+}
+
+.jeopardy-player__category {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jeopardy-player__category-name {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--color-marker-blue-dark);
+  color: var(--color-chalk);
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+}
+
+.jeopardy-player__cell {
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+  font-weight: 800;
+  font-size: var(--fs-md);
+}
+
+.jeopardy-player__cell:hover:not(:disabled) {
+  background: var(--color-marker-blue-dark);
+}
+
+.jeopardy-player__cell--used {
+  background: var(--color-paper-shadow);
+  opacity: 0.5;
+}
+
+.jeopardy-player__cell--empty {
+  background: transparent;
+}
+
+.jeopardy-player__clue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  padding: var(--space-4) var(--space-2);
+}
+
+.jeopardy-player__clue-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-marker-blue-dark);
+}
+
+.jeopardy-player__clue-question {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.jeopardy-player__clue-answer {
+  font-size: var(--fs-md);
+  color: var(--color-marker-green);
+  font-weight: 700;
+}
+
+.jeopardy-player__clue button {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--color-marker-blue);
+  color: var(--color-chalk);
+  font-weight: 700;
+}
+
+.jeopardy-player__clue button:hover {
+  background: var(--color-marker-blue-dark);
+}
+
+@media (max-width: 480px) {
+  .jeopardy-player__category-name {
+    font-size: 0.6rem;
+  }
+  .jeopardy-player__cell {
+    min-height: 36px;
+    font-size: var(--fs-sm);
+  }
+}

@@ -22,6 +22,12 @@
   pointer-events: auto;
 }
 
+.editable-hotspot-layer__item--draggable {
+  /* Retained for potential future targeting - actual cursor lives on the
+     real interactive button below, since this wrapper has
+     pointer-events:none and is never itself the hover target. */
+}
+
 .editable-hotspot-layer__delete {
   position: absolute;
   transform: translate(6px, -46px);
