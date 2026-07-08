@@ -5,8 +5,8 @@ import NavArrow from "../../components/NavArrow";
 import Modal from "../../components/Modal";
 import { useAuth } from "../../context/AuthContext";
 import { wallOrder } from "../../data/classroomContent";
-import { COMPUTER_ACTIVITIES } from "../../components/ComputerHotspot";
-import MatchingPairsPlayer from "../../components/games/MatchingPairsPlayer";
+import { COMPUTER_ACTIVITIES } from "../../data/computerHotspotContent";
+import GamePlayer from "../../components/games/GamePlayer";
 import "./Classroom.css";
 
 const ROUTE_BY_SCENE = {
@@ -35,7 +35,7 @@ const SWIPE_THRESHOLD = 50;
 export default function ClassroomLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, activeClassroomId } = useAuth();
+  const { activeClassroomId, effectiveRole } = useAuth();
   const currentScene = sceneFromPath(location.pathname);
   const currentWallIndex = wallOrder.indexOf(currentScene);
 
@@ -44,7 +44,7 @@ export default function ClassroomLayout() {
   const [editMode, setEditMode] = useState(false);
   const touchStart = useRef(null);
 
-  const canEdit = user?.role === "teacher" && Boolean(activeClassroomId);
+  const canEdit = effectiveRole === "teacher" && Boolean(activeClassroomId);
 
   const goTo = useCallback(
     (nextDirection) => {
@@ -108,7 +108,7 @@ export default function ClassroomLayout() {
         }
       />
 
-      {user?.role === "teacher" && !activeClassroomId && (
+      {effectiveRole === "teacher" && !activeClassroomId && (
         <button
           type="button"
           className="classroom-no-class-banner"
@@ -150,7 +150,7 @@ export default function ClassroomLayout() {
         <Modal title={activity.title} onClose={() => setActivity(null)}>
           {activity.description && <p>{activity.description}</p>}
           {activity.kind === "game" && activity.gameId && (
-            <MatchingPairsPlayer gameId={activity.gameId} />
+            <GamePlayer gameId={activity.gameId} />
           )}
           {activity.kind === "game" && !activity.gameId && (
             <p className="classroom-scene__placeholder-note">

@@ -3,6 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import "./SettingsScene.css";
 
+const PREVIEW_ROLES = [
+  { value: "student", label: "Student" },
+  { value: "teacher", label: "Teacher" },
+  { value: "school_admin", label: "School Admin" },
+];
+
 export default function SettingsScene() {
   const {
     user,
@@ -12,12 +18,18 @@ export default function SettingsScene() {
     parentModeUnlocked,
     unlockParentMode,
     exitParentMode,
+    effectiveRole,
+    effectiveIsSiteAdmin,
+    isPreviewing,
+    previewRole,
+    startPreview,
+    exitPreview,
   } = useAuth();
   const navigate = useNavigate();
 
   const [pinInput, setPinInput] = useState("");
   const [newPin, setNewPin] = useState("");
-  const [mode, setMode] = useState(
+  const [mode] = useState(
     user?.parentPinSet ? "enter" : "create"
   ); // "enter" | "create"
   const [error, setError] = useState("");
@@ -46,7 +58,7 @@ export default function SettingsScene() {
       setShowPinPrompt(false);
       setError("");
       setNewPin("");
-    } catch (err) {
+    } catch {
       setError("Couldn't save that PIN - try again.");
     } finally {
       setSubmitting(false);
@@ -66,7 +78,7 @@ export default function SettingsScene() {
       setShowPinPrompt(false);
       setPinInput("");
       setError("");
-    } catch (err) {
+    } catch {
       setError("Couldn't check that PIN - try again.");
     } finally {
       setSubmitting(false);
@@ -84,7 +96,35 @@ export default function SettingsScene() {
           Signed in as <strong>{user?.displayName}</strong> ({user?.role})
         </p>
 
-        {user?.role === "student" && (
+        {user?.isSiteAdmin && (
+          <section className="settings-section settings-section--preview">
+            <h2>Preview Mode</h2>
+            <p>
+              See the app as another role would, without creating separate
+              accounts. This only changes what you see — your real
+              permissions never change.
+            </p>
+            <div className="settings-section__preview-options">
+              <button
+                className={!isPreviewing ? "settings-section__preview-btn--active" : ""}
+                onClick={exitPreview}
+              >
+                My real role ({user.role})
+              </button>
+              {PREVIEW_ROLES.map((r) => (
+                <button
+                  key={r.value}
+                  className={previewRole === r.value ? "settings-section__preview-btn--active" : ""}
+                  onClick={() => startPreview(r.value)}
+                >
+                  Preview as {r.label}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {effectiveRole === "student" && (
           <section className="settings-section">
             <div className="settings-section__row">
               <div>
@@ -115,7 +155,7 @@ export default function SettingsScene() {
           </section>
         )}
 
-        {user?.role === "student" && (
+        {effectiveRole === "student" && (
           <section className="settings-section">
             <h2>Classes</h2>
             <p>Join another class with a code from your teacher.</p>
@@ -128,7 +168,7 @@ export default function SettingsScene() {
           </section>
         )}
 
-        {user?.role === "teacher" && (
+        {effectiveRole === "teacher" && (
           <section className="settings-section">
             <h2>Classes</h2>
             <p>Create classes and manage their class codes.</p>
@@ -141,7 +181,7 @@ export default function SettingsScene() {
           </section>
         )}
 
-        {user?.role === "teacher" && (
+        {effectiveRole === "teacher" && (
           <section className="settings-section">
             <h2>Game Library</h2>
             <p>Build and browse Matching Pairs games shared by all teachers.</p>
@@ -154,7 +194,7 @@ export default function SettingsScene() {
           </section>
         )}
 
-        {user?.role === "school_admin" && (
+        {effectiveRole === "school_admin" && (
           <section className="settings-section">
             <h2>School</h2>
             <p>Manage your school profile and invite teachers.</p>
@@ -163,6 +203,31 @@ export default function SettingsScene() {
               onClick={() => navigate("/school")}
             >
               School dashboard →
+            </button>
+            <button
+              className="settings-section__link-button"
+              onClick={() => navigate("/management")}
+            >
+              Management portal (teachers, classes, students) →
+            </button>
+          </section>
+        )}
+
+        {effectiveIsSiteAdmin && effectiveRole !== "school_admin" && (
+          <section className="settings-section">
+            <h2>Management portal</h2>
+            <p>Site-admin access — view any school's teachers, classes, and students.</p>
+            <button
+              className="settings-section__link-button"
+              onClick={() => navigate("/management")}
+            >
+              Open management portal →
+            </button>
+            <button
+              className="settings-section__link-button"
+              onClick={() => navigate("/school")}
+            >
+              {user?.orgId ? "Your school's info" : "Create a school (site-admin)"} →
             </button>
           </section>
         )}

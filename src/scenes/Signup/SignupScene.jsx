@@ -10,13 +10,14 @@ const ROLES = [
 ];
 
 export default function SignupScene() {
-  const { user, signUp, isFirebaseConfigured } = useAuth();
+  const { user, signUp, redeemOrgInviteCode, isFirebaseConfigured } = useAuth();
   const navigate = useNavigate();
 
   const [role, setRole] = useState("student");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [schoolCode, setSchoolCode] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -28,6 +29,16 @@ export default function SignupScene() {
     setSubmitting(true);
     try {
       await signUp({ email, password, displayName, role });
+
+      if (role === "teacher" && schoolCode.trim()) {
+        try {
+          await redeemOrgInviteCode({ code: schoolCode.trim() });
+        } catch {
+          // Non-blocking - the account still exists, they can retry
+          // linking a school later from My Classes.
+        }
+      }
+
       // Teachers/schools land somewhere they can immediately set up their
       // class/org; students go straight into the (still-placeholder)
       // classroom since joining a class is optional at signup.
@@ -102,14 +113,28 @@ export default function SignupScene() {
           </label>
 
           {role === "teacher" && (
-            <p className="signup-card__hint">
-              Free to sign up — you'll create your first class next.
-            </p>
+            <>
+              <label className="signup-field">
+                <span>School code (optional)</span>
+                <input
+                  type="text"
+                  value={schoolCode}
+                  onChange={(e) => setSchoolCode(e.target.value.toUpperCase())}
+                  placeholder="From your school, if you have one"
+                />
+              </label>
+              <p className="signup-card__hint">
+                Free to sign up — you'll create your first class next. Have
+                a code from your school? Enter it above to link up right
+                away, or add it later from My Classes.
+              </p>
+            </>
           )}
           {role === "school_admin" && (
             <p className="signup-card__hint">
-              You'll set up your school profile next. Schools go through a
-              quick manual verification before school-level features unlock.
+              You'll apply for a school account next. Applications go
+              through a quick manual review before school-level features
+              (inviting teachers, viewing rosters) unlock.
             </p>
           )}
           {role === "student" && (

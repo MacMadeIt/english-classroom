@@ -36,11 +36,25 @@ async function requireRole(uid, role) {
   return data;
 }
 
+// Same as requireRole, but a site admin can also pass regardless of their
+// stored role - useful for admin-facing actions (like directly creating a
+// verified school) that a site admin legitimately needs to do themselves,
+// not just something to unblock testing.
+async function requireRoleOrSiteAdmin(uid, role) {
+  const snap = await db.doc(`users/${uid}`).get();
+  if (!snap.exists) throw new HttpsError("failed-precondition", "User profile not found.");
+  const data = snap.data();
+  if (data.role !== role && data.isSiteAdmin !== true) {
+    throw new HttpsError("permission-denied", `This action requires the "${role}" role.`);
+  }
+  return data;
+}
+
 // --- Classrooms & class codes -----------------------------------------
 
 exports.createClassroom = onCall(async (request) => {
   const uid = requireAuth(request);
-  const teacher = await requireRole(uid, "teacher");
+  const teacher = await requireRoleOrSiteAdmin(uid, "teacher");
   const name = (request.data?.name || "").trim();
   if (!name) throw new HttpsError("invalid-argument", "A class name is required.");
 
@@ -65,7 +79,7 @@ exports.createClassroom = onCall(async (request) => {
         });
       });
       return { classroomId: classroomRef.id, classCode: code };
-    } catch (err) {
+    } catch {
       if (attempt === 4) throw new HttpsError("internal", "Could not generate a class code, try again.");
       // else: code collision (rare) - loop and try another code
     }
@@ -81,7 +95,9 @@ exports.regenerateClassCode = onCall(async (request) => {
   const classroomSnap = await classroomRef.get();
   if (!classroomSnap.exists) throw new HttpsError("not-found", "Classroom not found.");
   const classroom = classroomSnap.data();
-  if (classroom.teacherId !== uid) {
+  const callerSnap = await db.doc(`users/${uid}`).get();
+  const isSiteAdminCaller = callerSnap.exists && callerSnap.data().isSiteAdmin === true;
+  if (classroom.teacherId !== uid && !isSiteAdminCaller) {
     throw new HttpsError("permission-denied", "You don't own this classroom.");
   }
 
@@ -95,7 +111,7 @@ exports.regenerateClassCode = onCall(async (request) => {
         tx.update(classroomRef, { classCode: code });
       });
       return { classCode: code };
-    } catch (err) {
+    } catch {
       if (attempt === 4) throw new HttpsError("internal", "Could not generate a class code, try again.");
     }
   }
@@ -116,9 +132,17 @@ exports.joinClassroomByCode = onCall(async (request) => {
     throw new HttpsError("not-found", "That class code is no longer active.");
   }
 
-  await db.doc(`users/${uid}`).update({
-    classroomIds: FieldValue.arrayUnion(classroomId),
-  });
+  const updates = { classroomIds: FieldValue.arrayUnion(classroomId) };
+  // Also stamp the school's orgId onto the student (if this classroom
+  // belongs to one), so a school_admin can find their org's students with
+  // a plain `users` query instead of needing to fan out per classroom.
+  // Simplification: a student who joins classes from two different
+  // schools will just have whichever orgId they joined most recently -
+  // acceptable for now since most students belong to one school.
+  const classroomOrgId = classroomSnap.data().orgId;
+  if (classroomOrgId) updates.orgId = classroomOrgId;
+
+  await db.doc(`users/${uid}`).update(updates);
 
   return { classroomId, className: classroomSnap.data().name };
 });
@@ -127,18 +151,26 @@ exports.joinClassroomByCode = onCall(async (request) => {
 
 exports.createOrganization = onCall(async (request) => {
   const uid = requireAuth(request);
-  await requireRole(uid, "school_admin");
-  const { name, website, contactEmail } = request.data || {};
+  const creator = await requireRoleOrSiteAdmin(uid, "school_admin");
+  const { name, website, address, contactName, contactEmail, contactPhone } = request.data || {};
   if (!name) throw new HttpsError("invalid-argument", "A school name is required.");
 
   const orgRef = db.collection("organizations").doc();
+  // A site admin creating a school directly (e.g. to set up a test
+  // school, or onboarding one they've already vetted some other way)
+  // skips the review queue - they're the one who'd approve it anyway.
+  // A regular school_admin's own application still starts pending.
+  const verificationStatus = creator.isSiteAdmin === true ? "verified" : "pending";
 
   await db.runTransaction(async (tx) => {
     tx.set(orgRef, {
       name,
       website: website || null,
+      address: address || null,
+      contactName: contactName || null,
       contactEmail: contactEmail || null,
-      verificationStatus: "pending",
+      contactPhone: contactPhone || null,
+      verificationStatus,
       createdAt: FieldValue.serverTimestamp(),
     });
     tx.update(db.doc(`users/${uid}`), { orgId: orgRef.id });
@@ -149,8 +181,16 @@ exports.createOrganization = onCall(async (request) => {
 
 exports.createOrgInviteCode = onCall(async (request) => {
   const uid = requireAuth(request);
-  const admin = await requireRole(uid, "school_admin");
+  const admin = await requireRoleOrSiteAdmin(uid, "school_admin");
   if (!admin.orgId) throw new HttpsError("failed-precondition", "Create your school profile first.");
+
+  const orgSnap = await db.doc(`organizations/${admin.orgId}`).get();
+  if (!orgSnap.exists || orgSnap.data().verificationStatus !== "verified") {
+    throw new HttpsError(
+      "failed-precondition",
+      "Your school must be verified before you can invite teachers."
+    );
+  }
 
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = generateCode();
@@ -158,7 +198,7 @@ exports.createOrgInviteCode = onCall(async (request) => {
     try {
       await codeRef.create({ orgId: admin.orgId });
       return { code };
-    } catch (err) {
+    } catch {
       if (attempt === 4) throw new HttpsError("internal", "Could not generate an invite code, try again.");
     }
   }
@@ -166,7 +206,7 @@ exports.createOrgInviteCode = onCall(async (request) => {
 
 exports.redeemOrgInviteCode = onCall(async (request) => {
   const uid = requireAuth(request);
-  await requireRole(uid, "teacher");
+  const teacher = await requireRole(uid, "teacher");
   const code = (request.data?.code || "").trim().toUpperCase();
   if (!code) throw new HttpsError("invalid-argument", "An invite code is required.");
 
@@ -177,9 +217,67 @@ exports.redeemOrgInviteCode = onCall(async (request) => {
   const orgSnap = await db.doc(`organizations/${orgId}`).get();
   if (!orgSnap.exists) throw new HttpsError("not-found", "That school couldn't be found.");
 
-  await db.doc(`users/${uid}`).update({ orgId });
+  if (teacher.orgId === orgId) {
+    return { status: "already-linked", orgName: orgSnap.data().name };
+  }
 
-  return { orgId, orgName: orgSnap.data().name };
+  const existing = await db
+    .collection("orgJoinRequests")
+    .where("teacherUid", "==", uid)
+    .where("orgId", "==", orgId)
+    .where("status", "==", "pending")
+    .limit(1)
+    .get();
+  if (!existing.empty) {
+    return { status: "pending", orgName: orgSnap.data().name };
+  }
+
+  // Joining a school now requires the school's approval - the teacher's
+  // account, classes, and students all keep working exactly as before in
+  // the meantime; the only thing waiting on approval is the org link
+  // itself (so their classrooms won't count toward the school's roster
+  // until then).
+  await db.collection("orgJoinRequests").add({
+    orgId,
+    teacherUid: uid,
+    teacherName: teacher.displayName || null,
+    teacherEmail: teacher.email || null,
+    status: "pending",
+    createdAt: FieldValue.serverTimestamp(),
+  });
+
+  return { status: "pending", orgName: orgSnap.data().name };
+});
+
+exports.reviewJoinRequest = onCall(async (request) => {
+  const uid = requireAuth(request);
+  const { requestId, decision } = request.data || {};
+  if (!["approved", "rejected"].includes(decision)) {
+    throw new HttpsError("invalid-argument", "decision must be 'approved' or 'rejected'.");
+  }
+
+  const reqRef = db.doc(`orgJoinRequests/${requestId}`);
+  const reqSnap = await reqRef.get();
+  if (!reqSnap.exists) throw new HttpsError("not-found", "That request wasn't found.");
+  const reqData = reqSnap.data();
+
+  const reviewerSnap = await db.doc(`users/${uid}`).get();
+  const reviewer = reviewerSnap.data() || {};
+  const canReview =
+    reviewer.isSiteAdmin === true ||
+    (reviewer.role === "school_admin" && reviewer.orgId === reqData.orgId);
+  if (!canReview) {
+    throw new HttpsError("permission-denied", "You can't review this request.");
+  }
+
+  await db.runTransaction(async (tx) => {
+    tx.update(reqRef, { status: decision });
+    if (decision === "approved") {
+      tx.update(db.doc(`users/${reqData.teacherUid}`), { orgId: reqData.orgId });
+    }
+  });
+
+  return { success: true };
 });
 
 // --- Parent PIN (hashed server-side; never exposed to the client) -------

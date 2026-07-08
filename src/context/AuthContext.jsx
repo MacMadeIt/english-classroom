@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -20,6 +20,7 @@ const AuthContext = createContext(null);
 // comparison itself.
 const PARENT_MODE_SESSION_KEY = "englishClassroom.parentModeUnlocked";
 const ACTIVE_CLASSROOM_SESSION_KEY = "englishClassroom.activeClassroomId";
+const PREVIEW_ROLE_SESSION_KEY = "englishClassroom.previewRole";
 
 function callFunction(name) {
   return async (data) => {
@@ -38,6 +39,7 @@ const joinClassroomByCodeFn = callFunction("joinClassroomByCode");
 const createOrganizationFn = callFunction("createOrganization");
 const createOrgInviteCodeFn = callFunction("createOrgInviteCode");
 const redeemOrgInviteCodeFn = callFunction("redeemOrgInviteCode");
+const reviewJoinRequestFn = callFunction("reviewJoinRequest");
 const setParentPinFn = callFunction("setParentPin");
 const verifyParentPinFn = callFunction("verifyParentPin");
 
@@ -50,6 +52,28 @@ export function AuthProvider({ children }) {
   const [activeClassroomId, setActiveClassroomIdState] = useState(
     () => sessionStorage.getItem(ACTIVE_CLASSROOM_SESSION_KEY) || null
   );
+  // "Preview mode" - lets a site-admin account see the app as another role
+  // would, without touching their real role in Firestore at all. This is
+  // a client-side UI convenience for testing, not a security boundary -
+  // the account's actual permissions never change, so nothing it unlocks
+  // here bypasses any server-side rule.
+  const [previewRole, setPreviewRoleState] = useState(
+    () => sessionStorage.getItem(PREVIEW_ROLE_SESSION_KEY) || null
+  );
+
+  const startPreview = useCallback(
+    (role) => {
+      if (!user?.isSiteAdmin) return; // only ever available to the real site admin
+      sessionStorage.setItem(PREVIEW_ROLE_SESSION_KEY, role);
+      setPreviewRoleState(role);
+    },
+    [user]
+  );
+
+  const exitPreview = useCallback(() => {
+    sessionStorage.removeItem(PREVIEW_ROLE_SESSION_KEY);
+    setPreviewRoleState(null);
+  }, []);
 
   function setActiveClassroomId(id) {
     if (id) sessionStorage.setItem(ACTIVE_CLASSROOM_SESSION_KEY, id);
@@ -90,7 +114,7 @@ export function AuthProvider({ children }) {
       setUser({
         uid: firebaseUser.uid,
         displayName: profile.displayName || firebaseUser.email,
-        role: profile.role || "student", // "student" | "teacher" | "school_admin"
+        role: profile.role || "student", // "student" | "teacher" | "school_admin" | "site_admin"
         parentPinSet: Boolean(profile.parentPinHash),
         classroomIds: profile.classroomIds || [],
         orgId: profile.orgId || null,
@@ -153,8 +177,10 @@ export function AuthProvider({ children }) {
   async function logout() {
     sessionStorage.removeItem(PARENT_MODE_SESSION_KEY);
     sessionStorage.removeItem(ACTIVE_CLASSROOM_SESSION_KEY);
+    sessionStorage.removeItem(PREVIEW_ROLE_SESSION_KEY);
     setParentModeUnlocked(false);
     setActiveClassroomIdState(null);
+    setPreviewRoleState(null);
     if (isFirebaseConfigured) await signOut(auth);
     else setUser(null);
   }
@@ -203,6 +229,16 @@ export function AuthProvider({ children }) {
     }));
   }
 
+  // Only ever "active" when it's really the site admin's own doing - a
+  // stale sessionStorage value from a different account can't leak
+  // preview mode onto someone else.
+  const isPreviewing = Boolean(user?.isSiteAdmin && previewRole);
+  const effectiveRole = isPreviewing ? previewRole : user?.role;
+  // Site-admin superpowers (see-any-school, bypass org checks) are
+  // suspended while previewing, so the preview is an honest picture of
+  // what that role actually sees - not "site admin with a different label".
+  const effectiveIsSiteAdmin = user?.isSiteAdmin && !isPreviewing;
+
   const value = useMemo(
     () => ({
       user,
@@ -219,6 +255,13 @@ export function AuthProvider({ children }) {
       refreshUserProfile,
       activeClassroomId,
       setActiveClassroomId,
+      // Preview mode (site-admin only, client-side UI convenience)
+      previewRole,
+      isPreviewing,
+      effectiveRole,
+      effectiveIsSiteAdmin,
+      startPreview,
+      exitPreview,
       // Classroom/org management - thin wrappers around the Cloud
       // Functions that do the actual atomic, server-validated writes.
       createClassroom: createClassroomFn,
@@ -227,8 +270,20 @@ export function AuthProvider({ children }) {
       createOrganization: createOrganizationFn,
       createOrgInviteCode: createOrgInviteCodeFn,
       redeemOrgInviteCode: redeemOrgInviteCodeFn,
+      reviewJoinRequest: reviewJoinRequestFn,
     }),
-    [user, loading, parentModeUnlocked, activeClassroomId]
+    [
+      user,
+      loading,
+      parentModeUnlocked,
+      activeClassroomId,
+      previewRole,
+      isPreviewing,
+      effectiveRole,
+      effectiveIsSiteAdmin,
+      startPreview,
+      exitPreview,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

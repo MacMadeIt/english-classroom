@@ -130,7 +130,7 @@ export default function BoardItemsLayer({ classroomId, scene, items, zones, edit
         width: ghost.width,
         height: ghost.height,
       });
-    } catch (err) {
+    } catch {
       setError("Couldn't save that position - try again.");
     }
     setGhosts((g) => {
@@ -174,7 +174,7 @@ export default function BoardItemsLayer({ classroomId, scene, items, zones, edit
       });
       setEditingTextId(docRef.id);
       setTextDraft("");
-    } catch (err) {
+    } catch {
       setError("Couldn't add that - try again.");
     }
   }
@@ -209,7 +209,7 @@ export default function BoardItemsLayer({ classroomId, scene, items, zones, edit
         height,
         createdAt: serverTimestamp(),
       });
-    } catch (err) {
+    } catch {
       setError("Couldn't upload that image - try again.");
     } finally {
       setUploading(false);

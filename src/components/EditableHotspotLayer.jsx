@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import Hotspot from "./Hotspot";
@@ -8,6 +8,11 @@ import { HOTSPOT_ICONS } from "../data/hotspotIcons";
 import "./EditableHotspotLayer.css";
 
 const EMPTY_FORM = { label: "", kind: "note", description: "", icon: null, gameId: null, gameTitle: null };
+const DRAG_THRESHOLD_PX = 6;
+
+function clampPercent(v) {
+  return Math.min(100, Math.max(0, v));
+}
 
 export default function EditableHotspotLayer({
   classroomId,
@@ -23,6 +28,11 @@ export default function EditableHotspotLayer({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [gamePickerOpen, setGamePickerOpen] = useState(false);
+
+  // Dragging existing hotspots to reposition them.
+  const dragState = useRef(null); // { itemId, startClientX, startClientY, startX, startY, rectWidth, rectHeight, moved }
+  const justDraggedRef = useRef(false); // survives past pointerup, read once by the click that follows
+  const [ghosts, setGhosts] = useState({}); // itemId -> { x, y }, live preview while dragging
 
   function handleSurfaceClick(e) {
     if (!editMode || !classroomId || !allowCreate) return;
@@ -86,7 +96,7 @@ export default function EditableHotspotLayer({
         await updateDoc(doc(db, `classrooms/${classroomId}/hotspots/${form.id}`), payload);
       }
       setForm(null);
-    } catch (err) {
+    } catch {
       setError("Couldn't save that - try again.");
     } finally {
       setSaving(false);
@@ -99,32 +109,130 @@ export default function EditableHotspotLayer({
     if (form?.id === hotspotId) setForm(null);
   }
 
+  // --- Drag to reposition ---------------------------------------------
+
+  function handleItemPointerDown(e, h) {
+    if (!editMode) return;
+    const rect = e.currentTarget.closest(".editable-hotspot-layer").getBoundingClientRect();
+    dragState.current = {
+      itemId: h.id,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startX: h.x,
+      startY: h.y,
+      rectWidth: rect.width,
+      rectHeight: rect.height,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function handleLayerPointerMove(e) {
+    const state = dragState.current;
+    if (!state) return;
+    const dxPct = ((e.clientX - state.startClientX) / state.rectWidth) * 100;
+    const dyPct = ((e.clientY - state.startClientY) / state.rectHeight) * 100;
+    if (!state.moved && Math.hypot(e.clientX - state.startClientX, e.clientY - state.startClientY) > DRAG_THRESHOLD_PX) {
+      state.moved = true;
+    }
+    if (state.moved) {
+      const x = clampPercent(state.startX + dxPct);
+      const y = clampPercent(state.startY + dyPct);
+      setGhosts((g) => ({ ...g, [state.itemId]: { x, y } }));
+    }
+  }
+
+  async function handleLayerPointerUp() {
+    const state = dragState.current;
+    dragState.current = null;
+    if (!state) return;
+    if (!state.moved) return; // treat as a plain click - let onClick/onEditRequest handle it
+
+    justDraggedRef.current = true;
+    const ghost = ghosts[state.itemId];
+    setGhosts((g) => {
+      const next = { ...g };
+      delete next[state.itemId];
+      return next;
+    });
+    if (!ghost || !classroomId) return;
+    try {
+      await updateDoc(doc(db, `classrooms/${classroomId}/hotspots/${state.itemId}`), {
+        x: ghost.x,
+        y: ghost.y,
+      });
+    } catch {
+      setError("Couldn't save that position - try again.");
+    }
+  }
+
+  // Called at the top of a hotspot's click handler - swallows exactly the
+  // one synthetic click that follows a real drag (pointerup fires, and
+  // clears dragState, before that click event arrives - so this needs its
+  // own flag rather than re-checking dragState here).
+  function consumeJustDragged() {
+    if (justDraggedRef.current) {
+      justDraggedRef.current = false;
+      return true;
+    }
+    return false;
+  }
+
   return (
     <div
       className={`editable-hotspot-layer${editMode ? " editable-hotspot-layer--edit" : ""}${
         editMode && !allowCreate ? " editable-hotspot-layer--inactive" : ""
       }`}
       onClick={handleSurfaceClick}
+      onPointerMove={handleLayerPointerMove}
+      onPointerUp={handleLayerPointerUp}
     >
-      {hotspots.map((h) =>
-        h.type === "clock" ? (
-          <div key={h.id} data-hotspot-ui className="editable-hotspot-layer__item">
-            <ClockHotspot {...h} onOpenActivity={onOpenActivity} />
+      {hotspots.map((h) => {
+        const ghost = ghosts[h.id];
+        const pos = ghost || h;
+        return h.type === "clock" ? (
+          <div
+            key={h.id}
+            data-hotspot-ui
+            className={`editable-hotspot-layer__item${editMode ? " editable-hotspot-layer__item--draggable" : ""}`}
+          >
+            <ClockHotspot
+              {...h}
+              x={pos.x}
+              y={pos.y}
+              onOpenActivity={onOpenActivity}
+              onDragPointerDown={editMode ? (e) => handleItemPointerDown(e, h) : undefined}
+              consumeJustDragged={editMode ? consumeJustDragged : undefined}
+            />
           </div>
         ) : (
-          <div key={h.id} data-hotspot-ui className="editable-hotspot-layer__item">
+          <div
+            key={h.id}
+            data-hotspot-ui
+            className={`editable-hotspot-layer__item${editMode ? " editable-hotspot-layer__item--draggable" : ""}`}
+          >
             <Hotspot
               {...h}
+              x={pos.x}
+              y={pos.y}
               theme={lightTheme ? "light" : undefined}
               onOpenActivity={onOpenActivity}
-              onEditRequest={editMode ? () => openEditForm(h) : undefined}
+              onDragPointerDown={editMode ? (e) => handleItemPointerDown(e, h) : undefined}
+              onEditRequest={
+                editMode
+                  ? () => {
+                      if (consumeJustDragged()) return;
+                      openEditForm(h);
+                    }
+                  : undefined
+              }
             />
             {editMode && (
               <button
                 type="button"
                 data-hotspot-ui
                 className="editable-hotspot-layer__delete"
-                style={{ left: `${h.x}%`, top: `${h.y}%` }}
+                style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleDelete(h.id);
@@ -135,8 +243,8 @@ export default function EditableHotspotLayer({
               </button>
             )}
           </div>
-        )
-      )}
+        );
+      })}
 
       {form && (
         <form

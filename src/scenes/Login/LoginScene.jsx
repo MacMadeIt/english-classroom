@@ -11,7 +11,7 @@ export default function LoginScene() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  if (user) return <Navigate to="/classroom" replace />;
+  if (user) return <Navigate to={user.role === "site_admin" ? "/settings" : "/classroom"} replace />;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -20,7 +20,7 @@ export default function LoginScene() {
     try {
       await login(email, password);
       navigate("/classroom");
-    } catch (err) {
+    } catch {
       setError("That email or password didn't work. Try again.");
     } finally {
       setSubmitting(false);
